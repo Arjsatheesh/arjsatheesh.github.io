@@ -7,7 +7,7 @@ const DATA = {
         t: "RoadGuard Pro",
         i: "🚨",
         s: "24/7 Roadside Assistance · Live Site",
-        banner: "linear-gradient(135deg, #991b1b 0%, #18181b 60%, #09090b 100%)",
+        banner: "linear-gradient(135deg, rgba(152, 28, 130, 0.52) 0%, rgba(237, 109, 101, 0.35) 55%, rgba(16, 16, 16, 0.85) 100%)",
         live: true,
         tags: [
           "Next.js 15",
@@ -29,7 +29,7 @@ const DATA = {
         t: "Reelmood",
         i: "🎬",
         s: "Mood-Based Movie Discovery · Live Site",
-        banner: "linear-gradient(135deg, #c2410c 0%, #7c2d12 50%, #18181b 100%)",
+        banner: "linear-gradient(135deg, rgba(255, 93, 32, 0.48) 0%, rgba(176, 121, 0, 0.38) 55%, rgba(16, 16, 16, 0.85) 100%)",
         live: true,
         tags: [
           "JavaScript",
@@ -50,7 +50,7 @@ const DATA = {
         t: "Grade Vision AI",
         i: "🧠",
         s: "Automated Exam Evaluation · ML & NLP",
-        banner: "linear-gradient(135deg, #4338ca 0%, #581c87 55%, #0f172a 100%)",
+        banner: "linear-gradient(135deg, rgba(91, 108, 255, 0.48) 0%, rgba(152, 28, 130, 0.36) 55%, rgba(16, 16, 16, 0.85) 100%)",
         live: false,
         tags: ["Python", "OCR", "NLP", "Semantic Scoring"],
         d: [
@@ -65,7 +65,7 @@ const DATA = {
         t: "Blind Walking Stick",
         i: "🦯",
         s: "Assistive IoT Hardware · Arduino",
-        banner: "linear-gradient(135deg, #0f766e 0%, #115e59 55%, #090d16 100%)",
+        banner: "linear-gradient(135deg, rgba(16, 185, 129, 0.42) 0%, rgba(91, 108, 255, 0.32) 55%, rgba(16, 16, 16, 0.85) 100%)",
         live: false,
         tags: ["Arduino Nano", "C++", "Ultrasonic Sensors", "Embedded"],
         d: [
@@ -272,8 +272,30 @@ const REV = { it: "tech", logistics: "log", all: "all" };
 const RM = window.matchMedia("(prefers-reduced-motion: reduce)").matches;
 const mainEl = document.getElementById("main-content");
 const dlg = document.getElementById("dlg");
+const mobileBackdrop = document.getElementById("mobile-drawer-backdrop");
+const mobileMenuBtn = document.getElementById("mobile-menu-btn");
+const mobileDrawerClose = document.getElementById("mobile-drawer-close");
 let cur = "tech";
 let termRunId = 0;
+
+function renderSectionHeader(kicker, title, count) {
+  return `
+    <div class="section-heading-block">
+      <div class="section-head-row">
+        <div>
+          <div class="section-kicker">${kicker}</div>
+          <h2>${title}</h2>
+        </div>
+        <span class="section-count">${String(count).padStart(2, "0")} items</span>
+      </div>
+      <svg class="tapered-underline" viewBox="0 0 280 2" fill="none" aria-hidden="true">
+        <line x1="0" y1="1" x2="232" y2="1" stroke="white" stroke-width="2" stroke-linecap="round"/>
+        <line x1="238" y1="1" x2="259" y2="1" stroke="white" stroke-width="2" stroke-linecap="round"/>
+        <line x1="264" y1="1" x2="273" y2="1" stroke="white" stroke-width="2" stroke-linecap="round"/>
+        <line x1="277" y1="1" x2="280" y2="1" stroke="white" stroke-width="2" stroke-linecap="round"/>
+      </svg>
+    </div>`;
+}
 
 function renderProjectsSection(sec) {
   const block = DATA.projects;
@@ -282,13 +304,7 @@ function renderProjectsSection(sec) {
   wrap.id = "r-projects";
   wrap.innerHTML = `
     <div class="container">
-      <div class="section-head">
-        <div>
-          <div class="section-kicker">${block.kicker}</div>
-          <h2>${block.title}</h2>
-        </div>
-        <span class="section-count">${String(block.items.length).padStart(2, "0")} items</span>
-      </div>
+      ${renderSectionHeader(block.kicker, block.title, block.items.length)}
       <div class="projects-grid"></div>
     </div>`;
   const grid = wrap.querySelector(".projects-grid");
@@ -301,8 +317,8 @@ function renderProjectsSection(sec) {
     const linksHtml = it.links.length
       ? `<div class="project-actions">${it.links
           .map(
-            (l, idx) =>
-              `<a class="btn sm ${idx === 0 ? "primary" : ""}" href="${l[1]}" target="_blank" rel="noopener">${l[0]}</a>`
+            (l) =>
+              `<a class="btn-glass btn-glass-sm" href="${l[1]}" target="_blank" rel="noopener">${l[0]}</a>`
           )
           .join("")}</div>`
       : "";
@@ -334,13 +350,7 @@ function renderExperienceSection(sec) {
   wrap.id = "r-experience";
   wrap.innerHTML = `
     <div class="container">
-      <div class="section-head">
-        <div>
-          <div class="section-kicker">${block.kicker}</div>
-          <h2>${block.title}</h2>
-        </div>
-        <span class="section-count">${String(block.items.length).padStart(2, "0")} items</span>
-      </div>
+      ${renderSectionHeader(block.kicker, block.title, block.items.length)}
       <div class="exp-grid"></div>
     </div>`;
   const grid = wrap.querySelector(".exp-grid");
@@ -369,13 +379,7 @@ function renderBentoSection(sec, key) {
   wrap.id = "r-" + key;
   wrap.innerHTML = `
     <div class="container">
-      <div class="section-head">
-        <div>
-          <div class="section-kicker">${block.kicker}</div>
-          <h2>${block.title}</h2>
-        </div>
-        <span class="section-count">${String(block.items.length).padStart(2, "0")} items</span>
-      </div>
+      ${renderSectionHeader(block.kicker, block.title, block.items.length)}
       <div class="bento-grid"></div>
     </div>`;
   const grid = wrap.querySelector(".bento-grid");
@@ -402,7 +406,7 @@ function build(persona) {
   document.body.dataset.p = cur;
   document.getElementById("hero-role").textContent = HERO_COPY[cur].role;
   document.getElementById("greet").textContent = HERO_COPY[cur].desc;
-  document.querySelectorAll("#seg button").forEach((btn) => {
+  document.querySelectorAll("#seg button, #seg-mobile button").forEach((btn) => {
     btn.setAttribute("aria-pressed", String(btn.dataset.p === cur));
   });
 
@@ -414,7 +418,7 @@ function build(persona) {
   });
 }
 
-document.querySelectorAll("#seg button").forEach((btn) => {
+document.querySelectorAll("#seg button, #seg-mobile button").forEach((btn) => {
   btn.addEventListener("click", () => {
     const next = btn.dataset.p;
     build(next);
@@ -425,6 +429,39 @@ document.querySelectorAll("#seg button").forEach((btn) => {
 window.addEventListener("hashchange", () => {
   const mapped = REV[location.hash.slice(1)];
   if (mapped && mapped !== cur) build(mapped);
+});
+
+window.openMobileMenu = function openMobileMenu() {
+  if (!mobileBackdrop || !mobileMenuBtn) return;
+  mobileBackdrop.hidden = false;
+  mobileMenuBtn.setAttribute("aria-expanded", "true");
+};
+
+window.closeMobileMenu = function closeMobileMenu() {
+  if (!mobileBackdrop || !mobileMenuBtn) return;
+  mobileBackdrop.hidden = true;
+  mobileMenuBtn.setAttribute("aria-expanded", "false");
+};
+
+if (mobileMenuBtn) {
+  mobileMenuBtn.addEventListener("click", window.openMobileMenu);
+}
+if (mobileDrawerClose) {
+  mobileDrawerClose.addEventListener("click", window.closeMobileMenu);
+}
+if (mobileBackdrop) {
+  mobileBackdrop.addEventListener("click", (e) => {
+    if (e.target === mobileBackdrop) window.closeMobileMenu();
+  });
+  mobileBackdrop.querySelectorAll("a").forEach((link) => {
+    link.addEventListener("click", window.closeMobileMenu);
+  });
+}
+
+window.addEventListener("keydown", (e) => {
+  if (e.key === "Escape" && mobileBackdrop && !mobileBackdrop.hidden) {
+    window.closeMobileMenu();
+  }
 });
 
 function showModal(title, html, withAvatar = false) {
@@ -509,27 +546,33 @@ if (window.ARJUN_CART) {
   });
 }
 
-// Animated stat counters
-document.querySelectorAll(".stats-grid b").forEach((el) => {
-  const n = +el.dataset.n;
-  const suffix = el.dataset.s || "";
+// Animated stat counters (updates both foreground and glow layers)
+document.querySelectorAll(".stats-grid .stat-number-stack").forEach((stack) => {
+  const mainNum = stack.querySelector(".stat-main");
+  const glowNum = stack.querySelector(".stat-glow");
+  if (!mainNum) return;
+  const n = +mainNum.dataset.n;
+  const suffix = mainNum.dataset.s || "";
   const io = new IntersectionObserver(([entry]) => {
     if (!entry.isIntersecting) return;
     io.disconnect();
     if (RM) {
-      el.textContent = n + suffix;
+      mainNum.textContent = n + suffix;
+      if (glowNum) glowNum.textContent = n + suffix;
       return;
     }
     let start;
     const step = (ts) => {
       start = start || ts;
       const pct = Math.min((ts - start) / 1000, 1);
-      el.textContent = Math.round(n * pct) + suffix;
+      const val = Math.round(n * pct) + suffix;
+      mainNum.textContent = val;
+      if (glowNum) glowNum.textContent = val;
       if (pct < 1) requestAnimationFrame(step);
     };
     requestAnimationFrame(step);
   });
-  io.observe(el);
+  io.observe(stack);
 });
 
 // Live Help-Desk Terminal
@@ -584,156 +627,5 @@ function runTerm() {
 }
 document.getElementById("term-replay").addEventListener("click", runTerm);
 runTerm();
-
-// Scroll-Reactive Coffee & Golden Crema Wave Canvas
-(function initCoffeeWaves() {
-  const canvas = document.getElementById("liquid-canvas");
-  const meter = document.getElementById("fill-meter");
-  if (!canvas) return;
-  const ctx = canvas.getContext("2d");
-
-  let W = 0;
-  let H = 0;
-  let targetFill = 0.08;
-  let currentFill = 0.08;
-  let lastScrollY = window.scrollY;
-  let waveEnergy = 0;
-  let phase = 0;
-
-  const cremaBubbles = Array.from({ length: 28 }, () => ({
-    x: Math.random(),
-    y: Math.random(),
-    r: 1.5 + Math.random() * 3.8,
-    speed: 0.001 + Math.random() * 0.002,
-    alpha: 0.18 + Math.random() * 0.28,
-  }));
-
-  function resize() {
-    W = canvas.width = window.innerWidth;
-    H = canvas.height = window.innerHeight;
-  }
-
-  function updateTargetFill() {
-    const doc = document.documentElement;
-    const maxScroll = Math.max(1, doc.scrollHeight - window.innerHeight);
-    const ratio = Math.min(1, Math.max(0, window.scrollY / maxScroll));
-    targetFill = 0.08 + ratio * 0.92;
-
-    const delta = Math.abs(window.scrollY - lastScrollY);
-    lastScrollY = window.scrollY;
-    waveEnergy = Math.min(26, waveEnergy + delta * 0.2);
-
-    if (meter) {
-      meter.textContent = "☕ " + Math.round(targetFill * 100) + "%";
-    }
-  }
-
-  resize();
-  updateTargetFill();
-  window.addEventListener("resize", () => {
-    resize();
-    updateTargetFill();
-  });
-  window.addEventListener("scroll", updateTargetFill, { passive: true });
-
-  function drawWaveLayer(baseY, amp, freq, speedOffset, fillStyle, strokeStyle) {
-    ctx.beginPath();
-    ctx.moveTo(0, H);
-    for (let x = 0; x <= W + 24; x += 24) {
-      const y =
-        baseY +
-        Math.sin(x * freq + phase * speedOffset) * amp +
-        Math.cos(x * freq * 0.55 - phase * speedOffset * 0.8) * (amp * 0.45);
-      ctx.lineTo(x, y);
-    }
-    ctx.lineTo(W, H);
-    ctx.closePath();
-    ctx.fillStyle = fillStyle;
-    ctx.fill();
-
-    if (strokeStyle) {
-      ctx.beginPath();
-      for (let x = 0; x <= W + 24; x += 24) {
-        const y =
-          baseY +
-          Math.sin(x * freq + phase * speedOffset) * amp +
-          Math.cos(x * freq * 0.55 - phase * speedOffset * 0.8) * (amp * 0.45);
-        if (x === 0) ctx.moveTo(x, y);
-        else ctx.lineTo(x, y);
-      }
-      ctx.strokeStyle = strokeStyle;
-      ctx.lineWidth = 3;
-      ctx.stroke();
-    }
-  }
-
-  function frame() {
-    ctx.clearRect(0, 0, W, H);
-    currentFill += (targetFill - currentFill) * 0.08;
-    waveEnergy *= 0.93;
-    if (!RM) {
-      phase += 0.028 + waveEnergy * 0.0028;
-    }
-
-    const surfaceY = H * (1 - currentFill);
-    const ampBoost = RM ? 4 : 8 + waveEnergy;
-
-    // Back golden crema foam layer
-    drawWaveLayer(
-      surfaceY - 12,
-      ampBoost * 0.9,
-      0.0045,
-      0.85,
-      "rgba(217, 155, 82, 0.45)",
-      null
-    );
-
-    // Mid caramel latte layer
-    drawWaveLayer(
-      surfaceY - 2,
-      ampBoost * 1.1,
-      0.006,
-      1.12,
-      "rgba(139, 82, 43, 0.58)",
-      null
-    );
-
-    // Front rich roasted espresso gradient with soft foam highlight crest
-    const grad = ctx.createLinearGradient(0, surfaceY - 10, 0, H);
-    grad.addColorStop(0, "rgba(111, 62, 32, 0.86)");
-    grad.addColorStop(0.35, "rgba(66, 36, 20, 0.92)");
-    grad.addColorStop(1, "rgba(28, 15, 9, 0.96)");
-    drawWaveLayer(
-      surfaceY + 8,
-      ampBoost,
-      0.0075,
-      1.35,
-      grad,
-      "rgba(243, 210, 162, 0.72)"
-    );
-
-    // Rising crema micro-bubbles inside the coffee
-    if (!RM) {
-      for (const b of cremaBubbles) {
-        b.y -= b.speed;
-        if (b.y * H < surfaceY + 14) {
-          b.y = 1.02;
-          b.x = Math.random();
-        }
-        const bx = b.x * W;
-        const by = b.y * H;
-        if (by > surfaceY + 10) {
-          ctx.beginPath();
-          ctx.arc(bx, by, b.r, 0, Math.PI * 2);
-          ctx.fillStyle = `rgba(243, 210, 162, ${b.alpha})`;
-          ctx.fill();
-        }
-      }
-    }
-
-    requestAnimationFrame(frame);
-  }
-  frame();
-})();
 
 build(REV[location.hash.slice(1)] || "tech");

@@ -5,9 +5,9 @@
   <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
   <title>Arjun Satheesh | IT Support, Networking &amp; Logistics</title>
   <meta name="description" content="IT support, networking, logistics operations, and full-stack builder. B.Tech CSE graduate in Sharjah, UAE. Available immediately.">
-  <meta name="theme-color" content="#FAF6F0">
+  <meta name="theme-color" content="#000000">
   <link rel="canonical" href="https://arjsatheesh.github.io/">
-  <link rel="icon" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 64 64'%3E%3Crect width='64' height='64' rx='14' fill='%23FAF6F0' stroke='%237C4222' stroke-width='4'/%3E%3Ctext x='32' y='45' font-size='36' font-family='sans-serif' font-weight='800' text-anchor='middle' fill='%237C4222'%3EA%3C/text%3E%3C/svg%3E">
+  <link rel="icon" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 64 64'%3E%3Crect width='64' height='64' rx='14' fill='%23000000' stroke='%23FFA620' stroke-width='4'/%3E%3Ctext x='32' y='45' font-size='36' font-family='sans-serif' font-weight='800' text-anchor='middle' fill='%23FFFFFF'%3EA%3C/text%3E%3C/svg%3E">
   <meta property="og:title" content="Arjun Satheesh | IT Support, Networking &amp; Logistics">
   <meta property="og:description" content="IT support, networking, logistics operations, and full-stack builder in Sharjah, UAE. Available immediately.">
   <meta property="og:type" content="website">
@@ -15,132 +15,392 @@
   <meta name="twitter:card" content="summary">
   <meta name="twitter:title" content="Arjun Satheesh | IT Support, Networking &amp; Logistics">
   <meta name="twitter:description" content="IT support, networking, logistics operations, and full-stack builder in Sharjah, UAE.">
-  <link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Plus+Jakarta+Sans:wght@500;700;800&family=JetBrains+Mono:wght@400;500;600&family=Inter:wght@400;500;600&display=swap">
+  <link rel="preconnect" href="https://api.fontshare.com" crossorigin>
+  <link rel="stylesheet" href="https://api.fontshare.com/v2/css?f[]=clash-display@300,400,500,600,700&display=swap">
+  <link rel="preconnect" href="https://fonts.googleapis.com">
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+  <link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Alex+Brush&family=Sacramento&family=Inter:wght@400;500;600&family=JetBrains+Mono:wght@400;500;600&display=swap">
   <link rel="stylesheet" href="styles.css">
 </head>
 <body data-p="tech">
-  <div id="bg-grid" aria-hidden="true"></div>
-  <canvas id="liquid-canvas" aria-hidden="true"></canvas>
+  <div class="ambient-layer" aria-hidden="true">
+    <div class="glow-ellipse glow-ellipse-1"></div>
+    <div class="glow-ellipse glow-ellipse-2"></div>
+    <div class="glow-ellipse glow-ellipse-3"></div>
+    <div class="glow-mid-aura"></div>
+  </div>
+  <div class="backdrop-veil" aria-hidden="true"></div>
 
-  <nav class="nav">
-    <div class="container nav-inner">
-      <button class="brand" onclick="window.scrollTo({top:0})">
-        <span class="brand-mark">A</span>
-        <span>Arjun Satheesh</span>
-      </button>
-
-      <div class="nav-links">
-        <a href="#r-projects">Projects</a>
-        <a href="#r-experience">Experience</a>
-        <a href="#r-skills">Skills</a>
-        <a href="#contact">Contact</a>
-      </div>
-
-      <div id="seg" class="seg" role="group" aria-label="Choose portfolio focus">
-        <button data-p="tech" aria-pressed="true">IT Support</button>
-        <button data-p="log" aria-pressed="false">Logistics</button>
-        <button data-p="all" aria-pressed="false">All</button>
-      </div>
-
-      <div class="nav-actions">
-        <span class="fill-meter" id="fill-meter" title="Coffee level as you scroll">☕ 10%</span>
-        <button class="btn sm" onclick="openCV()">CV ⬇</button>
-        <button class="avatar-btn" id="myprof" aria-label="About Arjun">
-          <img data-cart alt="" width="26" height="26">
-          <span>Profile</span>
+  <div class="content-layer">
+    <nav class="nav">
+      <div class="container nav-inner">
+        <button class="brand" type="button" onclick="window.scrollTo({top:0, behavior:'smooth'})">
+          <span class="brand-mark">A</span>
+          <span>Arjun Satheesh</span>
         </button>
+
+        <div class="nav-links">
+          <a href="#r-projects">Projects</a>
+          <a href="#r-experience">Experience</a>
+          <a href="#r-skills">Skills</a>
+          <a href="#contact">Contact</a>
+        </div>
+
+        <div id="seg" class="seg" role="group" aria-label="Choose portfolio focus">
+          <button type="button" data-p="tech" aria-pressed="true">IT Support</button>
+          <button type="button" data-p="log" aria-pressed="false">Logistics</button>
+          <button type="button" data-p="all" aria-pressed="false">All</button>
+        </div>
+
+        <div class="nav-actions">
+          <button class="cv-nav-btn" type="button" onclick="openCV()">
+            <span>Resume</span>
+            <svg class="cv-arrow-icon" viewBox="0 0 20 20" fill="none" aria-hidden="true">
+              <path d="M10 3.5V14.5M10 14.5L5.5 10M10 14.5L14.5 10" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"/>
+              <path d="M4 17H16" stroke="currentColor" stroke-width="1.8" stroke-linecap="round"/>
+            </svg>
+          </button>
+          <button class="avatar-btn" type="button" id="myprof" aria-label="About Arjun">
+            <img data-cart alt="" width="28" height="28">
+            <span>Profile</span>
+          </button>
+          <button class="mobile-menu-btn" type="button" id="mobile-menu-btn" aria-expanded="false" aria-controls="mobile-drawer">
+            Menu
+          </button>
+        </div>
+      </div>
+
+      <div class="container mobile-seg-row" aria-label="Portfolio focus">
+        <div id="seg-mobile" class="seg seg-mobile" role="group" aria-label="Choose portfolio focus on mobile">
+          <button type="button" data-p="tech" aria-pressed="true">IT Support</button>
+          <button type="button" data-p="log" aria-pressed="false">Logistics</button>
+          <button type="button" data-p="all" aria-pressed="false">All</button>
+        </div>
+      </div>
+    </nav>
+
+    <div class="mobile-drawer-backdrop" id="mobile-drawer-backdrop" hidden>
+      <div class="mobile-drawer" id="mobile-drawer" role="dialog" aria-modal="true" aria-label="Mobile menu">
+        <div class="mobile-drawer-head">
+          <span class="brand">
+            <span class="brand-mark">A</span>
+            <span>Arjun Satheesh</span>
+          </span>
+          <button type="button" class="x" id="mobile-drawer-close" aria-label="Close menu">✕</button>
+        </div>
+        <div class="mobile-drawer-links">
+          <a href="#r-projects">Projects</a>
+          <a href="#r-experience">Experience</a>
+          <a href="#r-skills">Skills</a>
+          <a href="#contact">Contact</a>
+        </div>
+        <div class="mobile-drawer-actions">
+          <button class="btn-glass btn-glass-sm" type="button" onclick="closeMobileMenu(); openCV();">Download CV ⬇</button>
+          <button class="btn-glass btn-glass-sm" type="button" onclick="closeMobileMenu(); openProfile();">Profile</button>
+        </div>
       </div>
     </div>
-  </nav>
 
-  <header class="hero">
-    <div class="container hero-grid">
-      <div class="hero-copy-card">
-        <div class="hero-profile">
-          <img class="hero-photo" data-me alt="Photo of Arjun Satheesh" width="72" height="72">
+    <header class="hero">
+      <div class="container hero-grid">
+        <div class="hero-copy-col">
           <span class="status-pill">
             <span class="status-dot"></span>
             Available immediately · Sharjah, UAE
           </span>
-        </div>
 
-        <h1>Arjun Satheesh</h1>
-        <p class="hero-subtitle" id="hero-role">IT Support, Networking &amp; Full-Stack Builder</p>
-        <p class="hero-desc" id="greet"></p>
-
-        <ul class="hero-meta">
-          <li>B.Tech CSE (2022–2025)</li>
-          <li>Hardware Engg. Diploma</li>
-          <li>1+ yr DTDC Operations</li>
-          <li>4 Languages</li>
-        </ul>
-
-        <div class="hero-cta">
-          <a class="btn primary" href="mailto:arjunkrishnagudy1@gmail.com">Hire Me</a>
-          <button class="btn" onclick="openCV()">Download CV ⬇</button>
-          <a class="btn" href="https://github.com/Arjsatheesh" target="_blank" rel="noopener">GitHub ↗</a>
-          <a class="btn" href="https://www.linkedin.com/in/arjunn-satheesh" target="_blank" rel="noopener">LinkedIn ↗</a>
-          <button class="btn" id="more-btn">About</button>
-        </div>
-        <p class="fx-hint">☕ Scroll down to watch roasted coffee &amp; crema fill the background</p>
-      </div>
-
-      <aside class="term" aria-label="Interactive help-desk troubleshooting demo">
-        <div class="term-bar">
-          <div class="term-dots">
-            <i></i><i></i><i></i>
-            <span>help-desk-triage.sh</span>
+          <div class="hero-name-lockup">
+            <span class="hero-im-script">I’m</span>
+            <h1>Arjun<br>Satheesh</h1>
           </div>
-          <button class="term-replay" id="term-replay" type="button">Replay</button>
-        </div>
-        <pre id="term" aria-live="off"></pre>
-      </aside>
-    </div>
-  </header>
 
-  <section aria-label="Key highlights">
-    <div class="container">
-      <div class="stats-grid">
-        <div class="stat-card">
-          <b data-n="1" data-s="+">0</b>
-          <span>Year hands-on IT &amp; branch ops</span>
+          <p class="hero-subtitle" id="hero-role">IT Support, Networking &amp; Full-Stack Builder</p>
+          <p class="hero-desc" id="greet"></p>
+
+          <ul class="hero-meta">
+            <li>B.Tech CSE (2022–2025)</li>
+            <li>Hardware Engg. Diploma</li>
+            <li>1+ yr DTDC Operations</li>
+            <li>4 Languages</li>
+          </ul>
+
+          <div class="hero-cta">
+            <a class="btn-glass btn-glass-primary" href="mailto:arjunkrishnagudy1@gmail.com">
+              <span>Hire Me</span>
+              <span class="cta-emoji cta-emoji-top" aria-hidden="true">💼</span>
+            </a>
+            <button class="btn-glass" type="button" onclick="openCV()">
+              <span>Download CV</span>
+              <span class="cta-emoji cta-emoji-bottom" aria-hidden="true">📄</span>
+            </button>
+            <button class="btn-glass btn-glass-secondary" type="button" id="more-btn">
+              <span>About</span>
+              <span class="cta-emoji cta-emoji-bottom" aria-hidden="true">🎤</span>
+            </button>
+          </div>
+
+          <div class="hero-quick-links">
+            <a class="glass-pill-link" href="https://github.com/Arjsatheesh" target="_blank" rel="noopener">GitHub ↗</a>
+            <a class="glass-pill-link" href="https://www.linkedin.com/in/arjunn-satheesh" target="_blank" rel="noopener">LinkedIn ↗</a>
+          </div>
         </div>
-        <div class="stat-card">
-          <b data-n="4">0</b>
-          <span>Production &amp; engineering projects</span>
+
+        <div class="hero-visual-col">
+          <div class="hero-avatar-stage">
+            <svg class="orbit-ring orbit-ring-1" viewBox="0 0 403 87" fill="none" aria-hidden="true">
+              <ellipse cx="201.5" cy="43.5" rx="199" ry="41" stroke="url(#orbitGrad1)" stroke-width="1.5"/>
+              <defs>
+                <linearGradient id="orbitGrad1" x1="0" y1="0" x2="403" y2="87" gradientUnits="userSpaceOnUse">
+                  <stop stop-color="#981C82" stop-opacity="0.7"/>
+                  <stop offset="0.5" stop-color="#ED6D65" stop-opacity="0.8"/>
+                  <stop offset="1" stop-color="#B07900" stop-opacity="0.5"/>
+                </linearGradient>
+              </defs>
+            </svg>
+            <svg class="orbit-ring orbit-ring-2" viewBox="0 0 403 87" fill="none" aria-hidden="true">
+              <ellipse cx="201.5" cy="43.5" rx="199" ry="41" stroke="rgba(255,255,255,0.28)" stroke-width="1.2"/>
+            </svg>
+            <div class="hero-photo-ring">
+              <img class="hero-photo" data-me alt="Photo of Arjun Satheesh" width="240" height="240">
+            </div>
+            <svg class="sparkle-star sparkle-star-lg" viewBox="0 0 61 61" fill="none" aria-hidden="true">
+              <path d="M30.5 0L37.46 18.81C38.27 21 40 22.73 42.19 23.54L61 30.5L42.19 37.46C40 38.27 38.27 40 37.46 42.19L30.5 61L23.54 42.19C22.73 40 21 38.27 18.81 37.46L0 30.5L18.81 23.54C21 22.73 22.73 21 23.54 18.81L30.5 0Z" fill="white"/>
+            </svg>
+            <svg class="sparkle-star sparkle-star-sm" viewBox="0 0 23 23" fill="none" aria-hidden="true">
+              <path d="M11.5 0L13.33 4.94C14.14 7.13 15.87 8.86 18.06 9.67L23 11.5L18.06 13.33C15.87 14.14 14.14 15.87 13.33 18.06L11.5 23L9.67 18.06C8.86 15.87 7.13 14.14 4.94 13.33L0 11.5L4.94 9.67C7.13 8.86 8.86 7.13 9.67 4.94L11.5 0Z" fill="#FFA620"/>
+            </svg>
+          </div>
+
+          <aside class="term" aria-label="Interactive help-desk troubleshooting demo">
+            <div class="term-bar">
+              <div class="term-dots">
+                <i></i><i></i><i></i>
+                <span>help-desk-triage.sh</span>
+              </div>
+              <button class="term-replay" id="term-replay" type="button">Replay</button>
+            </div>
+            <pre id="term" aria-live="off"></pre>
+          </aside>
         </div>
-        <div class="stat-card">
-          <b data-n="6">0</b>
-          <span>Certifications &amp; workshops</span>
-        </div>
-        <div class="stat-card">
-          <b data-n="4">0</b>
-          <span>Languages spoken fluently</span>
+      </div>
+    </header>
+
+    <div class="marquee-band-wrapper" aria-label="Core capabilities">
+      <div class="marquee-band">
+        <div class="marquee-track">
+          <div class="marquee-group">
+            <span class="marquee-item">IT Support</span>
+            <svg class="marquee-star" viewBox="0 0 42 42" fill="none" aria-hidden="true"><path d="M20.28 0.49C20.36 -0.16 21.32 -0.16 21.39 0.49L22.05 6.02C22.9 13.15 28.52 18.78 35.66 19.63L41.18 20.28C41.84 20.36 41.84 21.32 41.18 21.39L35.66 22.05C28.52 22.9 22.9 28.52 22.05 35.66L21.39 41.18C21.32 41.84 20.36 41.84 20.28 41.18L19.63 35.66C18.78 28.52 13.15 22.9 6.02 22.05L0.49 21.39C-0.16 21.32 -0.16 20.36 0.49 20.28L6.02 19.63C13.15 18.78 18.78 13.15 19.63 6.02L20.28 0.49Z" fill="white"/></svg>
+            <span class="marquee-item">Networking &amp; TCP/IP</span>
+            <svg class="marquee-star" viewBox="0 0 42 42" fill="none" aria-hidden="true"><path d="M20.28 0.49C20.36 -0.16 21.32 -0.16 21.39 0.49L22.05 6.02C22.9 13.15 28.52 18.78 35.66 19.63L41.18 20.28C41.84 20.36 41.84 21.32 41.18 21.39L35.66 22.05C28.52 22.9 22.9 28.52 22.05 35.66L21.39 41.18C21.32 41.84 20.36 41.84 20.28 41.18L19.63 35.66C18.78 28.52 13.15 22.9 6.02 22.05L0.49 21.39C-0.16 21.32 -0.16 20.36 0.49 20.28L6.02 19.63C13.15 18.78 18.78 13.15 19.63 6.02L20.28 0.49Z" fill="white"/></svg>
+            <span class="marquee-item">DTDC Operations</span>
+            <svg class="marquee-star" viewBox="0 0 42 42" fill="none" aria-hidden="true"><path d="M20.28 0.49C20.36 -0.16 21.32 -0.16 21.39 0.49L22.05 6.02C22.9 13.15 28.52 18.78 35.66 19.63L41.18 20.28C41.84 20.36 41.84 21.32 41.18 21.39L35.66 22.05C28.52 22.9 22.9 28.52 22.05 35.66L21.39 41.18C21.32 41.84 20.36 41.84 20.28 41.18L19.63 35.66C18.78 28.52 13.15 22.9 6.02 22.05L0.49 21.39C-0.16 21.32 -0.16 20.36 0.49 20.28L6.02 19.63C13.15 18.78 18.78 13.15 19.63 6.02L20.28 0.49Z" fill="white"/></svg>
+            <span class="marquee-item">Hardware Diagnostics</span>
+            <svg class="marquee-star" viewBox="0 0 42 42" fill="none" aria-hidden="true"><path d="M20.28 0.49C20.36 -0.16 21.32 -0.16 21.39 0.49L22.05 6.02C22.9 13.15 28.52 18.78 35.66 19.63L41.18 20.28C41.84 20.36 41.84 21.32 41.18 21.39L35.66 22.05C28.52 22.9 22.9 28.52 22.05 35.66L21.39 41.18C21.32 41.84 20.36 41.84 20.28 41.18L19.63 35.66C18.78 28.52 13.15 22.9 6.02 22.05L0.49 21.39C-0.16 21.32 -0.16 20.36 0.49 20.28L6.02 19.63C13.15 18.78 18.78 13.15 19.63 6.02L20.28 0.49Z" fill="white"/></svg>
+            <span class="marquee-item">Full-Stack Builder</span>
+            <svg class="marquee-star" viewBox="0 0 42 42" fill="none" aria-hidden="true"><path d="M20.28 0.49C20.36 -0.16 21.32 -0.16 21.39 0.49L22.05 6.02C22.9 13.15 28.52 18.78 35.66 19.63L41.18 20.28C41.84 20.36 41.84 21.32 41.18 21.39L35.66 22.05C28.52 22.9 22.9 28.52 22.05 35.66L21.39 41.18C21.32 41.84 20.36 41.84 20.28 41.18L19.63 35.66C18.78 28.52 13.15 22.9 6.02 22.05L0.49 21.39C-0.16 21.32 -0.16 20.36 0.49 20.28L6.02 19.63C13.15 18.78 18.78 13.15 19.63 6.02L20.28 0.49Z" fill="white"/></svg>
+            <span class="marquee-item">Windows &amp; M365</span>
+            <svg class="marquee-star" viewBox="0 0 42 42" fill="none" aria-hidden="true"><path d="M20.28 0.49C20.36 -0.16 21.32 -0.16 21.39 0.49L22.05 6.02C22.9 13.15 28.52 18.78 35.66 19.63L41.18 20.28C41.84 20.36 41.84 21.32 41.18 21.39L35.66 22.05C28.52 22.9 22.9 28.52 22.05 35.66L21.39 41.18C21.32 41.84 20.36 41.84 20.28 41.18L19.63 35.66C18.78 28.52 13.15 22.9 6.02 22.05L0.49 21.39C-0.16 21.32 -0.16 20.36 0.49 20.28L6.02 19.63C13.15 18.78 18.78 13.15 19.63 6.02L20.28 0.49Z" fill="white"/></svg>
+            <span class="marquee-item">Inventory Control</span>
+            <svg class="marquee-star" viewBox="0 0 42 42" fill="none" aria-hidden="true"><path d="M20.28 0.49C20.36 -0.16 21.32 -0.16 21.39 0.49L22.05 6.02C22.9 13.15 28.52 18.78 35.66 19.63L41.18 20.28C41.84 20.36 41.84 21.32 41.18 21.39L35.66 22.05C28.52 22.9 22.9 28.52 22.05 35.66L21.39 41.18C21.32 41.84 20.36 41.84 20.28 41.18L19.63 35.66C18.78 28.52 13.15 22.9 6.02 22.05L0.49 21.39C-0.16 21.32 -0.16 20.36 0.49 20.28L6.02 19.63C13.15 18.78 18.78 13.15 19.63 6.02L20.28 0.49Z" fill="white"/></svg>
+          </div>
+          <div class="marquee-group" aria-hidden="true">
+            <span class="marquee-item">IT Support</span>
+            <svg class="marquee-star" viewBox="0 0 42 42" fill="none"><path d="M20.28 0.49C20.36 -0.16 21.32 -0.16 21.39 0.49L22.05 6.02C22.9 13.15 28.52 18.78 35.66 19.63L41.18 20.28C41.84 20.36 41.84 21.32 41.18 21.39L35.66 22.05C28.52 22.9 22.9 28.52 22.05 35.66L21.39 41.18C21.32 41.84 20.36 41.84 20.28 41.18L19.63 35.66C18.78 28.52 13.15 22.9 6.02 22.05L0.49 21.39C-0.16 21.32 -0.16 20.36 0.49 20.28L6.02 19.63C13.15 18.78 18.78 13.15 19.63 6.02L20.28 0.49Z" fill="white"/></svg>
+            <span class="marquee-item">Networking &amp; TCP/IP</span>
+            <svg class="marquee-star" viewBox="0 0 42 42" fill="none"><path d="M20.28 0.49C20.36 -0.16 21.32 -0.16 21.39 0.49L22.05 6.02C22.9 13.15 28.52 18.78 35.66 19.63L41.18 20.28C41.84 20.36 41.84 21.32 41.18 21.39L35.66 22.05C28.52 22.9 22.9 28.52 22.05 35.66L21.39 41.18C21.32 41.84 20.36 41.84 20.28 41.18L19.63 35.66C18.78 28.52 13.15 22.9 6.02 22.05L0.49 21.39C-0.16 21.32 -0.16 20.36 0.49 20.28L6.02 19.63C13.15 18.78 18.78 13.15 19.63 6.02L20.28 0.49Z" fill="white"/></svg>
+            <span class="marquee-item">DTDC Operations</span>
+            <svg class="marquee-star" viewBox="0 0 42 42" fill="none"><path d="M20.28 0.49C20.36 -0.16 21.32 -0.16 21.39 0.49L22.05 6.02C22.9 13.15 28.52 18.78 35.66 19.63L41.18 20.28C41.84 20.36 41.84 21.32 41.18 21.39L35.66 22.05C28.52 22.9 22.9 28.52 22.05 35.66L21.39 41.18C21.32 41.84 20.36 41.84 20.28 41.18L19.63 35.66C18.78 28.52 13.15 22.9 6.02 22.05L0.49 21.39C-0.16 21.32 -0.16 20.36 0.49 20.28L6.02 19.63C13.15 18.78 18.78 13.15 19.63 6.02L20.28 0.49Z" fill="white"/></svg>
+            <span class="marquee-item">Hardware Diagnostics</span>
+            <svg class="marquee-star" viewBox="0 0 42 42" fill="none"><path d="M20.28 0.49C20.36 -0.16 21.32 -0.16 21.39 0.49L22.05 6.02C22.9 13.15 28.52 18.78 35.66 19.63L41.18 20.28C41.84 20.36 41.84 21.32 41.18 21.39L35.66 22.05C28.52 22.9 22.9 28.52 22.05 35.66L21.39 41.18C21.32 41.84 20.36 41.84 20.28 41.18L19.63 35.66C18.78 28.52 13.15 22.9 6.02 22.05L0.49 21.39C-0.16 21.32 -0.16 20.36 0.49 20.28L6.02 19.63C13.15 18.78 18.78 13.15 19.63 6.02L20.28 0.49Z" fill="white"/></svg>
+            <span class="marquee-item">Full-Stack Builder</span>
+            <svg class="marquee-star" viewBox="0 0 42 42" fill="none"><path d="M20.28 0.49C20.36 -0.16 21.32 -0.16 21.39 0.49L22.05 6.02C22.9 13.15 28.52 18.78 35.66 19.63L41.18 20.28C41.84 20.36 41.84 21.32 41.18 21.39L35.66 22.05C28.52 22.9 22.9 28.52 22.05 35.66L21.39 41.18C21.32 41.84 20.36 41.84 20.28 41.18L19.63 35.66C18.78 28.52 13.15 22.9 6.02 22.05L0.49 21.39C-0.16 21.32 -0.16 20.36 0.49 20.28L6.02 19.63C13.15 18.78 18.78 13.15 19.63 6.02L20.28 0.49Z" fill="white"/></svg>
+            <span class="marquee-item">Windows &amp; M365</span>
+            <svg class="marquee-star" viewBox="0 0 42 42" fill="none"><path d="M20.28 0.49C20.36 -0.16 21.32 -0.16 21.39 0.49L22.05 6.02C22.9 13.15 28.52 18.78 35.66 19.63L41.18 20.28C41.84 20.36 41.84 21.32 41.18 21.39L35.66 22.05C28.52 22.9 22.9 28.52 22.05 35.66L21.39 41.18C21.32 41.84 20.36 41.84 20.28 41.18L19.63 35.66C18.78 28.52 13.15 22.9 6.02 22.05L0.49 21.39C-0.16 21.32 -0.16 20.36 0.49 20.28L6.02 19.63C13.15 18.78 18.78 13.15 19.63 6.02L20.28 0.49Z" fill="white"/></svg>
+            <span class="marquee-item">Inventory Control</span>
+            <svg class="marquee-star" viewBox="0 0 42 42" fill="none"><path d="M20.28 0.49C20.36 -0.16 21.32 -0.16 21.39 0.49L22.05 6.02C22.9 13.15 28.52 18.78 35.66 19.63L41.18 20.28C41.84 20.36 41.84 21.32 41.18 21.39L35.66 22.05C28.52 22.9 22.9 28.52 22.05 35.66L21.39 41.18C21.32 41.84 20.36 41.84 20.28 41.18L19.63 35.66C18.78 28.52 13.15 22.9 6.02 22.05L0.49 21.39C-0.16 21.32 -0.16 20.36 0.49 20.28L6.02 19.63C13.15 18.78 18.78 13.15 19.63 6.02L20.28 0.49Z" fill="white"/></svg>
+          </div>
         </div>
       </div>
     </div>
-  </section>
 
-  <main id="main-content"></main>
-
-  <footer id="contact">
-    <div class="container">
-      <h2>Ready to contribute from day one</h2>
-      <p>Available immediately for IT Support, Network Technician, and Logistics Operations roles in Sharjah, Dubai, and across the UAE.</p>
-      <div class="hero-cta">
-        <a class="btn primary" href="mailto:arjunkrishnagudy1@gmail.com">arjunkrishnagudy1@gmail.com</a>
-        <a class="btn" href="https://www.linkedin.com/in/arjunn-satheesh" target="_blank" rel="noopener">LinkedIn</a>
-        <a class="btn" href="https://github.com/Arjsatheesh" target="_blank" rel="noopener">GitHub</a>
-        <a class="btn" href="https://www.instagram.com/6junn_" target="_blank" rel="noopener">Instagram</a>
-        <a class="btn" href="https://boxd.it/68aYL" target="_blank" rel="noopener">Letterboxd</a>
-        <button class="btn" type="button" onclick="openVerify()">WhatsApp</button>
+    <section class="stats-section" aria-label="Key highlights">
+      <div class="container">
+        <div class="stats-grid">
+          <div class="stat-card">
+            <div class="stat-number-stack">
+              <b class="stat-glow" aria-hidden="true" data-n="1" data-s="+">1+</b>
+              <b class="stat-main" data-n="1" data-s="+">0</b>
+            </div>
+            <span>Year hands-on IT &amp; branch ops</span>
+          </div>
+          <div class="stat-divider" aria-hidden="true"></div>
+          <div class="stat-card">
+            <div class="stat-number-stack">
+              <b class="stat-glow" aria-hidden="true" data-n="4">4</b>
+              <b class="stat-main" data-n="4">0</b>
+            </div>
+            <span>Production &amp; engineering projects</span>
+          </div>
+          <div class="stat-divider stat-divider-hide-sm" aria-hidden="true"></div>
+          <div class="stat-card">
+            <div class="stat-number-stack">
+              <b class="stat-glow" aria-hidden="true" data-n="6">6</b>
+              <b class="stat-main" data-n="6">0</b>
+            </div>
+            <span>Certifications &amp; workshops</span>
+          </div>
+          <div class="stat-divider" aria-hidden="true"></div>
+          <div class="stat-card">
+            <div class="stat-number-stack">
+              <b class="stat-glow" aria-hidden="true" data-n="4">4</b>
+              <b class="stat-main" data-n="4">0</b>
+            </div>
+            <span>Languages spoken fluently</span>
+          </div>
+        </div>
       </div>
-      <p class="copy-note">© 2026 Arjun Satheesh · Sharjah, UAE</p>
-    </div>
-  </footer>
+    </section>
+
+    <main id="main-content"></main>
+
+    <section class="stack-marquee-section" aria-label="Organizations and technical stack">
+      <div class="container">
+        <div class="section-heading-block">
+          <div class="section-kicker">Ecosystem</div>
+          <h2 class="section-heading-lg">Organizations &amp; Tech Stack</h2>
+          <svg class="tapered-underline tapered-underline-wide" viewBox="0 0 870 2" fill="none" aria-hidden="true">
+            <line x1="0" y1="1" x2="725" y2="1" stroke="white" stroke-width="2" stroke-linecap="round"/>
+            <line x1="738" y1="1" x2="804" y2="1" stroke="white" stroke-width="2" stroke-linecap="round"/>
+            <line x1="816" y1="1" x2="844" y2="1" stroke="white" stroke-width="2" stroke-linecap="round"/>
+            <line x1="856" y1="1" x2="869" y2="1" stroke="white" stroke-width="2" stroke-linecap="round"/>
+          </svg>
+        </div>
+      </div>
+
+      <div class="companies-rows">
+        <div class="companies-marquee-viewport">
+          <div class="companies-track companies-track-left">
+            <div class="companies-pill-group">
+              <span class="company-pill">DTDC Express</span>
+              <span class="company-pill">Teklearn</span>
+              <span class="company-pill">KTU University</span>
+              <span class="company-pill">SBTE Kerala</span>
+              <span class="company-pill">IISc Bangalore</span>
+              <span class="company-pill">Coursera</span>
+              <span class="company-pill">Infosys Springboard</span>
+            </div>
+            <div class="companies-pill-group" aria-hidden="true">
+              <span class="company-pill">DTDC Express</span>
+              <span class="company-pill">Teklearn</span>
+              <span class="company-pill">KTU University</span>
+              <span class="company-pill">SBTE Kerala</span>
+              <span class="company-pill">IISc Bangalore</span>
+              <span class="company-pill">Coursera</span>
+              <span class="company-pill">Infosys Springboard</span>
+            </div>
+          </div>
+        </div>
+
+        <div class="companies-marquee-viewport">
+          <div class="companies-track companies-track-right">
+            <div class="companies-pill-group">
+              <span class="company-pill">Next.js 15</span>
+              <span class="company-pill">TypeScript</span>
+              <span class="company-pill">Python</span>
+              <span class="company-pill">TCP/IP &amp; DHCP</span>
+              <span class="company-pill">Microsoft 365</span>
+              <span class="company-pill">Arduino C++</span>
+              <span class="company-pill">Cloudflare Workers</span>
+            </div>
+            <div class="companies-pill-group" aria-hidden="true">
+              <span class="company-pill">Next.js 15</span>
+              <span class="company-pill">TypeScript</span>
+              <span class="company-pill">Python</span>
+              <span class="company-pill">TCP/IP &amp; DHCP</span>
+              <span class="company-pill">Microsoft 365</span>
+              <span class="company-pill">Arduino C++</span>
+              <span class="company-pill">Cloudflare Workers</span>
+            </div>
+          </div>
+        </div>
+      </div>
+    </section>
+
+    <footer id="contact" class="site-footer">
+      <div class="container">
+        <div class="footer-stage">
+          <div class="footer-avatar-cluster" aria-hidden="true">
+            <svg class="follow-ring-svg" viewBox="0 0 320 320">
+              <defs>
+                <path id="followMePath" d="M 160, 160 m -122, 0 a 122,122 0 1,1 244,0 a 122,122 0 1,1 -244,0" />
+              </defs>
+              <text class="follow-ring-text">
+                <textPath href="#followMePath" startOffset="0%" textLength="750">
+                  Follow me • Follow me • Follow me •
+                </textPath>
+              </text>
+            </svg>
+            <img class="footer-cartoon-avatar" data-cart alt="">
+          </div>
+
+          <div class="footer-glass-card">
+            <div class="footer-top-row">
+              <div class="footer-brand-intro">
+                <div class="brand">
+                  <span class="brand-mark">A</span>
+                  <span>Arjun Satheesh</span>
+                </div>
+                <h2>Ready to contribute from day one</h2>
+                <p>Available immediately for IT Support, Network Technician, and Logistics Operations roles in Sharjah, Dubai, and across the UAE.</p>
+                <div class="footer-primary-cta">
+                  <a class="btn-glass btn-glass-sm" href="mailto:arjunkrishnagudy1@gmail.com">arjunkrishnagudy1@gmail.com</a>
+                  <button class="btn-glass btn-glass-sm" type="button" onclick="openVerify()">WhatsApp</button>
+                </div>
+              </div>
+
+              <div class="footer-links-columns">
+                <div class="footer-link-col">
+                  <h3>Connect</h3>
+                  <ul>
+                    <li><a href="https://www.linkedin.com/in/arjunn-satheesh" target="_blank" rel="noopener">LinkedIn</a></li>
+                    <li><a href="https://github.com/Arjsatheesh" target="_blank" rel="noopener">GitHub</a></li>
+                    <li><a href="https://www.instagram.com/6junn_" target="_blank" rel="noopener">Instagram</a></li>
+                    <li><a href="https://boxd.it/68aYL" target="_blank" rel="noopener">Letterboxd</a></li>
+                  </ul>
+                </div>
+
+                <div class="footer-link-col">
+                  <h3>Quick Menu</h3>
+                  <ul>
+                    <li><a href="#r-projects">Projects</a></li>
+                    <li><a href="#r-experience">Experience</a></li>
+                    <li><a href="#r-skills">Skills</a></li>
+                    <li><a href="mailto:arjunkrishnagudy1@gmail.com">Email</a></li>
+                  </ul>
+                </div>
+              </div>
+            </div>
+
+            <div class="footer-bottom-bar">
+              <div class="footer-divider-line" aria-hidden="true"></div>
+              <div class="footer-bottom-meta">
+                <p class="copy-note">© 2026 Arjun Satheesh · Sharjah, UAE</p>
+                <div class="footer-social-circles" aria-label="Quick social links">
+                  <a class="social-circle-btn" href="https://www.linkedin.com/in/arjunn-satheesh" target="_blank" rel="noopener" aria-label="LinkedIn">in</a>
+                  <a class="social-circle-btn" href="https://github.com/Arjsatheesh" target="_blank" rel="noopener" aria-label="GitHub">GH</a>
+                  <a class="social-circle-btn" href="https://www.instagram.com/6junn_" target="_blank" rel="noopener" aria-label="Instagram">IG</a>
+                </div>
+              </div>
+            </div>
+          </div>
+        </div>
+      </div>
+    </footer>
+  </div>
 
   <dialog id="dlg" aria-labelledby="dt">
-    <button class="x" aria-label="Close" onclick="dlg.close()">✕</button>
+    <button class="x" type="button" aria-label="Close" onclick="dlg.close()">✕</button>
     <div class="mh">
       <h3 id="dt"></h3>
       <img id="dh-av" class="av" alt="Cartoon avatar of Arjun" hidden>
