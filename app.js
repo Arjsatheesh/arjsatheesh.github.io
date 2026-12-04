@@ -288,7 +288,7 @@ function renderSectionHeader(kicker, title, count) {
         </div>
         <span class="section-count">${String(count).padStart(2, "0")} items</span>
       </div>
-      <svg class="tapered-underline" viewBox="0 0 280 2" fill="none" aria-hidden="true">
+      <svg class="tapered-underline" width="280" height="2" viewBox="0 0 280 2" fill="none" aria-hidden="true">
         <line x1="0" y1="1" x2="232" y2="1" stroke="white" stroke-width="2" stroke-linecap="round"/>
         <line x1="238" y1="1" x2="259" y2="1" stroke="white" stroke-width="2" stroke-linecap="round"/>
         <line x1="264" y1="1" x2="273" y2="1" stroke="white" stroke-width="2" stroke-linecap="round"/>
