@@ -39,6 +39,7 @@ html {
   scroll-behavior: smooth;
   scroll-padding-top: 88px;
   background-color: var(--bg);
+  overflow-x: clip;
 }
 
 body {
@@ -94,41 +95,55 @@ a {
 
 .glow-ellipse {
   position: absolute;
-  width: clamp(240px, 42vw, 600px);
-  height: clamp(240px, 42vw, 600px);
+  width: clamp(460px, 68vw, 980px);
+  height: clamp(460px, 68vw, 980px);
   border-radius: 50%;
-  opacity: 0.62;
 }
 
 .glow-ellipse-1 {
-  left: 42%;
-  top: 40px;
-  background: #f4eb97;
+  left: 28%;
+  top: -120px;
+  background: radial-gradient(
+    circle,
+    rgba(244, 235, 151, 0.28) 0%,
+    rgba(244, 235, 151, 0.1) 38%,
+    transparent 70%
+  );
 }
 
 .glow-ellipse-2 {
-  left: 69%;
-  top: 280px;
-  background: #ff5d20;
+  left: 52%;
+  top: 80px;
+  background: radial-gradient(
+    circle,
+    rgba(255, 93, 32, 0.34) 0%,
+    rgba(255, 93, 32, 0.12) 40%,
+    transparent 72%
+  );
 }
 
 .glow-ellipse-3 {
-  left: 78%;
-  top: -220px;
-  background: #5b6cff;
+  left: 62%;
+  top: -320px;
+  background: radial-gradient(
+    circle,
+    rgba(91, 108, 255, 0.36) 0%,
+    rgba(91, 108, 255, 0.13) 40%,
+    transparent 72%
+  );
 }
 
 .glow-mid-aura {
   position: absolute;
-  left: -18%;
-  top: 48%;
-  width: 130vw;
-  height: 75vh;
-  transform: rotate(-24deg);
+  left: -25%;
+  top: 26%;
+  width: 150vw;
+  height: 140vh;
+  transform: rotate(-18deg);
   background:
-    radial-gradient(ellipse at 32% 45%, rgba(152, 28, 130, 0.55), transparent 55%),
-    radial-gradient(ellipse at 65% 55%, rgba(255, 93, 32, 0.48), transparent 52%),
-    radial-gradient(ellipse at 82% 28%, rgba(91, 108, 255, 0.42), transparent 50%);
+    radial-gradient(ellipse at 30% 48%, rgba(152, 28, 130, 0.24) 0%, rgba(152, 28, 130, 0.08) 32%, transparent 56%),
+    radial-gradient(ellipse at 65% 54%, rgba(255, 93, 32, 0.22) 0%, rgba(255, 93, 32, 0.07) 32%, transparent 56%),
+    radial-gradient(ellipse at 80% 34%, rgba(91, 108, 255, 0.2) 0%, rgba(91, 108, 255, 0.06) 30%, transparent 54%);
 }
 
 .backdrop-veil {
@@ -136,14 +151,14 @@ a {
   inset: 0;
   z-index: 1;
   pointer-events: none;
-  background: rgba(32, 32, 32, 0.48);
-  backdrop-filter: blur(130px);
-  -webkit-backdrop-filter: blur(130px);
+  background: rgba(14, 14, 14, 0.28);
 }
 
 .content-layer {
   position: relative;
   z-index: 2;
+  width: 100%;
+  overflow-x: clip;
 }
 
 /* ===========================
@@ -506,11 +521,11 @@ a {
 
 .hero-im-script {
   position: absolute;
-  left: -0.36em;
-  top: -0.26em;
+  left: -0.28em;
+  top: -0.44em;
   font-family: var(--script);
   font-weight: 400;
-  font-size: clamp(46px, 5.2vw, 76px);
+  font-size: clamp(38px, 4.3vw, 62px);
   line-height: 1;
   color: #ffa620;
   pointer-events: none;
@@ -573,6 +588,12 @@ a {
   display: flex;
   flex-wrap: wrap;
   gap: 10px;
+}
+
+.hero-copy-col,
+.hero-visual-col {
+  min-width: 0;
+  max-width: 100%;
 }
 
 /* Hero Right Column: Avatar Orbit + Terminal */
@@ -651,11 +672,9 @@ a {
 /* Terminal Card */
 .term {
   width: 100%;
-  background: rgba(16, 16, 16, 0.78);
+  background: rgba(16, 16, 16, 0.88);
   border: 1px solid rgba(255, 255, 255, 0.22);
   border-radius: 20px;
-  backdrop-filter: blur(20px);
-  -webkit-backdrop-filter: blur(20px);
   box-shadow: 0 24px 54px -18px rgba(0, 0, 0, 0.65);
   overflow: hidden;
   font: 12.5px/1.65 var(--mono);
@@ -713,6 +732,8 @@ a {
   padding: 14px 16px;
   min-height: 224px;
   white-space: pre-wrap;
+  overflow-wrap: anywhere;
+  word-break: break-word;
   color: #f3f3f3;
   font: inherit;
 }
@@ -753,7 +774,7 @@ a {
   height: clamp(36px, 5vw, 72px);
   background: #1c1c1c;
   transform: rotate(-3.27deg);
-  filter: drop-shadow(0 0 16px rgba(255, 255, 255, 0.15));
+  box-shadow: 0 0 18px rgba(255, 255, 255, 0.14);
   display: flex;
   align-items: center;
   overflow: hidden;
@@ -934,13 +955,12 @@ a {
   flex-direction: column;
   border-radius: 28px;
   border: 1px solid rgba(255, 255, 255, 0.2);
+  background-color: rgba(18, 18, 18, 0.72);
   background-image: linear-gradient(
     180deg,
-    rgba(255, 255, 255, 0.14) 0%,
+    rgba(255, 255, 255, 0.12) 0%,
     rgba(255, 255, 255, 0.03) 100%
   );
-  backdrop-filter: blur(21px);
-  -webkit-backdrop-filter: blur(21px);
   box-shadow: 0 20px 44px -22px rgba(0, 0, 0, 0.6);
   overflow: hidden;
   transition: border-color 0.25s ease, transform 0.25s ease, box-shadow 0.25s ease;
@@ -1074,13 +1094,12 @@ a {
 .bento-card {
   border-radius: 24px;
   border: 1px solid rgba(255, 255, 255, 0.2);
+  background-color: rgba(18, 18, 18, 0.72);
   background-image: linear-gradient(
     180deg,
-    rgba(255, 255, 255, 0.14) 0%,
+    rgba(255, 255, 255, 0.12) 0%,
     rgba(255, 255, 255, 0.03) 100%
   );
-  backdrop-filter: blur(21px);
-  -webkit-backdrop-filter: blur(21px);
   padding: 24px;
   transition: border-color 0.25s ease, transform 0.25s ease;
 }
@@ -1611,7 +1630,7 @@ dialog::backdrop {
   .projects-grid,
   .exp-grid,
   .footer-top-row {
-    grid-template-columns: 1fr;
+    grid-template-columns: minmax(0, 1fr);
   }
 
   .hero-visual-col {
@@ -1649,9 +1668,28 @@ dialog::backdrop {
 
 @media (max-width: 640px) {
   .backdrop-veil {
-    background: rgba(24, 24, 24, 0.25);
-    backdrop-filter: blur(42px);
-    -webkit-backdrop-filter: blur(42px);
+    background: rgba(14, 14, 14, 0.2);
+  }
+
+  .nav-inner {
+    min-height: 60px;
+    gap: 10px;
+  }
+
+  .brand {
+    font-size: 16px;
+    gap: 8px;
+  }
+
+  .brand-mark {
+    width: 28px;
+    height: 28px;
+    font-size: 14px;
+    border-radius: 8px;
+  }
+
+  .nav-actions {
+    gap: 8px;
   }
 
   .avatar-btn span {
@@ -1660,6 +1698,11 @@ dialog::backdrop {
 
   .avatar-btn {
     padding: 3px;
+  }
+
+  .seg-mobile button {
+    padding: 6px 8px;
+    font-size: 12px;
   }
 
   .btn-glass {
