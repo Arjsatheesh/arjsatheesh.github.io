@@ -415,10 +415,13 @@ function build(persona) {
 }
 
 document.querySelectorAll("#seg button").forEach((btn) => {
-  btn.addEventListener("click", () => {
+  btn.addEventListener("click", (e) => {
     const next = btn.dataset.p;
     build(next);
     history.replaceState(null, "", "#" + KEY[next]);
+    if (window.triggerPageShatter) {
+      window.triggerPageShatter(e.clientX || window.innerWidth / 2, e.clientY || 120, true);
+    }
   });
 });
 
@@ -585,77 +588,327 @@ function runTerm() {
 document.getElementById("term-replay").addEventListener("click", runTerm);
 runTerm();
 
-// Network Node Canvas (IT Support view)
-(function initNetworkCanvas() {
-  const canvas = document.getElementById("net");
+// Scroll-Reactive Crimson Liquid & Multi-Wave Canvas
+(function initLiquidWaves() {
+  const canvas = document.getElementById("liquid-canvas");
+  const meter = document.getElementById("fill-meter");
+  if (!canvas) return;
   const ctx = canvas.getContext("2d");
+
   let W = 0;
   let H = 0;
-  let nodes = [];
-  let mx = -999;
-  let my = -999;
+  let targetFill = 0.1;
+  let currentFill = 0.1;
+  let lastScrollY = window.scrollY;
+  let waveEnergy = 0;
+  let phase = 0;
+
+  const bubbles = Array.from({ length: 24 }, () => ({
+    x: Math.random(),
+    y: Math.random(),
+    r: 1.5 + Math.random() * 3.5,
+    speed: 0.0012 + Math.random() * 0.0022,
+    alpha: 0.14 + Math.random() * 0.25,
+  }));
 
   function resize() {
     W = canvas.width = window.innerWidth;
     H = canvas.height = window.innerHeight;
-    const count = Math.min(55, Math.round((W * H) / 26000));
-    nodes = Array.from({ length: count }, () => ({
-      x: Math.random() * W,
-      y: Math.random() * H,
-      vx: RM ? 0 : (Math.random() - 0.5) * 0.3,
-      vy: RM ? 0 : (Math.random() - 0.5) * 0.3,
-    }));
+  }
+
+  function updateTargetFill() {
+    const doc = document.documentElement;
+    const maxScroll = Math.max(1, doc.scrollHeight - window.innerHeight);
+    const ratio = Math.min(1, Math.max(0, window.scrollY / maxScroll));
+    targetFill = 0.1 + ratio * 0.9;
+
+    const delta = Math.abs(window.scrollY - lastScrollY);
+    lastScrollY = window.scrollY;
+    waveEnergy = Math.min(28, waveEnergy + delta * 0.22);
+
+    if (meter) {
+      meter.textContent = "≈ " + Math.round(targetFill * 100) + "%";
+    }
   }
 
   resize();
-  window.addEventListener("resize", resize);
-  window.addEventListener(
-    "pointermove",
-    (e) => {
-      mx = e.clientX;
-      my = e.clientY;
-    },
-    { passive: true }
-  );
+  updateTargetFill();
+  window.addEventListener("resize", () => {
+    resize();
+    updateTargetFill();
+  });
+  window.addEventListener("scroll", updateTargetFill, { passive: true });
+
+  function drawWaveLayer(baseY, amp, freq, speedOffset, fillStyle, strokeStyle) {
+    ctx.beginPath();
+    ctx.moveTo(0, H);
+    for (let x = 0; x <= W + 24; x += 24) {
+      const y =
+        baseY +
+        Math.sin(x * freq + phase * speedOffset) * amp +
+        Math.cos(x * freq * 0.55 - phase * speedOffset * 0.8) * (amp * 0.45);
+      ctx.lineTo(x, y);
+    }
+    ctx.lineTo(W, H);
+    ctx.closePath();
+    ctx.fillStyle = fillStyle;
+    ctx.fill();
+
+    if (strokeStyle) {
+      ctx.beginPath();
+      for (let x = 0; x <= W + 24; x += 24) {
+        const y =
+          baseY +
+          Math.sin(x * freq + phase * speedOffset) * amp +
+          Math.cos(x * freq * 0.55 - phase * speedOffset * 0.8) * (amp * 0.45);
+        if (x === 0) ctx.moveTo(x, y);
+        else ctx.lineTo(x, y);
+      }
+      ctx.strokeStyle = strokeStyle;
+      ctx.lineWidth = 2;
+      ctx.stroke();
+    }
+  }
 
   function frame() {
-    if (document.body.dataset.p !== "tech") {
-      requestAnimationFrame(frame);
-      return;
-    }
     ctx.clearRect(0, 0, W, H);
-    for (const n of nodes) {
-      n.x += n.vx;
-      n.y += n.vy;
-      if (n.x < 0 || n.x > W) n.vx *= -1;
-      if (n.y < 0 || n.y > H) n.vy *= -1;
+    currentFill += (targetFill - currentFill) * 0.08;
+    waveEnergy *= 0.93;
+    if (!RM) {
+      phase += 0.032 + waveEnergy * 0.003;
     }
-    for (let i = 0; i < nodes.length; i++) {
-      const a = nodes[i];
-      for (let j = i + 1; j < nodes.length; j++) {
-        const b = nodes[j];
-        const d = Math.hypot(a.x - b.x, a.y - b.y);
-        if (d < 135) {
-          ctx.strokeStyle = `rgba(6, 182, 212, ${0.28 * (1 - d / 135)})`;
+
+    const surfaceY = H * (1 - currentFill);
+    const ampBoost = RM ? 4 : 9 + waveEnergy;
+
+    // Back deep crimson wave
+    drawWaveLayer(
+      surfaceY - 8,
+      ampBoost * 0.9,
+      0.0045,
+      0.85,
+      "rgba(69, 10, 10, 0.55)",
+      null
+    );
+
+    // Mid crimson wave
+    drawWaveLayer(
+      surfaceY,
+      ampBoost * 1.1,
+      0.006,
+      1.15,
+      "rgba(153, 27, 27, 0.5)",
+      null
+    );
+
+    // Front bright red wave crest
+    const grad = ctx.createLinearGradient(0, surfaceY - 20, 0, H);
+    grad.addColorStop(0, "rgba(239, 68, 68, 0.48)");
+    grad.addColorStop(0.45, "rgba(185, 28, 28, 0.42)");
+    grad.addColorStop(1, "rgba(24, 4, 6, 0.72)");
+    drawWaveLayer(
+      surfaceY + 8,
+      ampBoost,
+      0.0075,
+      1.4,
+      grad,
+      "rgba(252, 165, 165, 0.5)"
+    );
+
+    // Rising bubbles inside the crimson liquid
+    if (!RM) {
+      for (const b of bubbles) {
+        b.y -= b.speed;
+        if (b.y * H < surfaceY + 12) {
+          b.y = 1.02;
+          b.x = Math.random();
+        }
+        const bx = b.x * W;
+        const by = b.y * H;
+        if (by > surfaceY + 8) {
           ctx.beginPath();
-          ctx.moveTo(a.x, a.y);
-          ctx.lineTo(b.x, b.y);
-          ctx.stroke();
+          ctx.arc(bx, by, b.r, 0, Math.PI * 2);
+          ctx.fillStyle = `rgba(254, 202, 202, ${b.alpha})`;
+          ctx.fill();
         }
       }
-      const m = Math.hypot(a.x - mx, a.y - my);
-      if (m < 170) {
-        ctx.strokeStyle = `rgba(16, 185, 129, ${0.55 * (1 - m / 170)})`;
-        ctx.beginPath();
-        ctx.moveTo(a.x, a.y);
-        ctx.lineTo(mx, my);
-        ctx.stroke();
-      }
-      ctx.fillStyle = "rgba(6, 182, 212, 0.65)";
-      ctx.beginPath();
-      ctx.arc(a.x, a.y, 1.7, 0, Math.PI * 2);
-      ctx.fill();
     }
+
+    requestAnimationFrame(frame);
+  }
+  frame();
+})();
+
+// Click Shatter & Full-Page Glass Fracture Effect
+(function initShatterFx() {
+  const canvas = document.getElementById("fx-canvas");
+  if (!canvas) return;
+  const ctx = canvas.getContext("2d");
+
+  let W = 0;
+  let H = 0;
+  const shards = [];
+  const cracks = [];
+  const ripples = [];
+
+  function resize() {
+    W = canvas.width = window.innerWidth;
+    H = canvas.height = window.innerHeight;
+  }
+  resize();
+  window.addEventListener("resize", resize);
+
+  function spawnShatter(cx, cy, fullPage = false) {
+    if (RM) return;
+
+    if (fullPage) {
+      document.body.classList.remove("is-shaking");
+      void document.body.offsetWidth;
+      document.body.classList.add("is-shaking");
+      setTimeout(() => document.body.classList.remove("is-shaking"), 400);
+    }
+
+    // Shockwave ring
+    ripples.push({
+      x: cx,
+      y: cy,
+      r: 4,
+      maxR: fullPage ? Math.max(W, H) * 0.65 : 120,
+      alpha: fullPage ? 0.75 : 0.55,
+    });
+
+    // Radial fracture lines
+    const rayCount = fullPage ? 16 : 8;
+    for (let i = 0; i < rayCount; i++) {
+      const baseAngle = (Math.PI * 2 * i) / rayCount + (Math.random() - 0.5) * 0.3;
+      const len = fullPage ? 180 + Math.random() * 420 : 45 + Math.random() * 80;
+      const pts = [{ x: cx, y: cy }];
+      const segs = fullPage ? 4 : 2;
+      for (let s = 1; s <= segs; s++) {
+        const dist = (len * s) / segs;
+        const jitter = (Math.random() - 0.5) * (fullPage ? 34 : 14);
+        pts.push({
+          x: cx + Math.cos(baseAngle) * dist + Math.cos(baseAngle + 1.5) * jitter,
+          y: cy + Math.sin(baseAngle) * dist + Math.sin(baseAngle + 1.5) * jitter,
+        });
+      }
+      cracks.push({ pts, alpha: fullPage ? 0.95 : 0.75 });
+    }
+
+    // Flying polygon glass & crimson shards
+    const count = fullPage ? 85 : 22;
+    const palette = [
+      "rgba(239, 68, 68, 0.85)",
+      "rgba(220, 38, 38, 0.8)",
+      "rgba(255, 255, 255, 0.5)",
+      "rgba(24, 24, 27, 0.88)",
+      "rgba(252, 165, 165, 0.75)",
+    ];
+
+    for (let i = 0; i < count; i++) {
+      const originX = fullPage ? Math.random() * W : cx;
+      const originY = fullPage ? Math.random() * H : cy;
+      const angle = fullPage
+        ? Math.atan2(originY - cy, originX - cx) + (Math.random() - 0.5) * 0.8
+        : Math.random() * Math.PI * 2;
+      const speed = fullPage ? 4 + Math.random() * 14 : 2.5 + Math.random() * 7.5;
+      const size = fullPage ? 10 + Math.random() * 24 : 5 + Math.random() * 13;
+
+      const shape = [
+        { x: (Math.random() - 0.5) * size, y: -size * (0.5 + Math.random() * 0.6) },
+        { x: size * (0.4 + Math.random() * 0.6), y: size * (0.3 + Math.random() * 0.5) },
+        { x: -size * (0.4 + Math.random() * 0.6), y: size * (0.3 + Math.random() * 0.5) },
+      ];
+
+      shards.push({
+        x: originX,
+        y: originY,
+        vx: Math.cos(angle) * speed,
+        vy: Math.sin(angle) * speed - (fullPage ? 2.5 : 1.5),
+        rot: Math.random() * Math.PI * 2,
+        vRot: (Math.random() - 0.5) * 0.24,
+        alpha: 1,
+        decay: fullPage ? 0.015 + Math.random() * 0.012 : 0.022 + Math.random() * 0.015,
+        color: palette[i % palette.length],
+        shape,
+      });
+    }
+  }
+
+  window.triggerPageShatter = spawnShatter;
+
+  document.addEventListener("pointerdown", (e) => {
+    if (e.button && e.button !== 0) return;
+    const isShatterBtn =
+      e.target instanceof Element && e.target.closest("#shatter-btn");
+    spawnShatter(e.clientX, e.clientY, Boolean(isShatterBtn));
+  });
+
+  function frame() {
+    ctx.clearRect(0, 0, W, H);
+
+    for (let i = ripples.length - 1; i >= 0; i--) {
+      const rp = ripples[i];
+      rp.r += (rp.maxR - rp.r) * 0.14;
+      rp.alpha -= 0.025;
+      if (rp.alpha <= 0) {
+        ripples.splice(i, 1);
+        continue;
+      }
+      ctx.beginPath();
+      ctx.arc(rp.x, rp.y, rp.r, 0, Math.PI * 2);
+      ctx.strokeStyle = `rgba(239, 68, 68, ${rp.alpha})`;
+      ctx.lineWidth = 2;
+      ctx.stroke();
+    }
+
+    for (let i = cracks.length - 1; i >= 0; i--) {
+      const cr = cracks[i];
+      cr.alpha -= 0.024;
+      if (cr.alpha <= 0) {
+        cracks.splice(i, 1);
+        continue;
+      }
+      ctx.beginPath();
+      cr.pts.forEach((pt, idx) => {
+        if (idx === 0) ctx.moveTo(pt.x, pt.y);
+        else ctx.lineTo(pt.x, pt.y);
+      });
+      ctx.strokeStyle = `rgba(254, 202, 202, ${cr.alpha})`;
+      ctx.lineWidth = 1.4;
+      ctx.stroke();
+    }
+
+    for (let i = shards.length - 1; i >= 0; i--) {
+      const s = shards[i];
+      s.x += s.vx;
+      s.y += s.vy;
+      s.vy += 0.34;
+      s.vx *= 0.99;
+      s.rot += s.vRot;
+      s.alpha -= s.decay;
+      if (s.alpha <= 0 || s.y > H + 60) {
+        shards.splice(i, 1);
+        continue;
+      }
+      ctx.save();
+      ctx.globalAlpha = Math.max(0, s.alpha);
+      ctx.translate(s.x, s.y);
+      ctx.rotate(s.rot);
+      ctx.beginPath();
+      s.shape.forEach((pt, idx) => {
+        if (idx === 0) ctx.moveTo(pt.x, pt.y);
+        else ctx.lineTo(pt.x, pt.y);
+      });
+      ctx.closePath();
+      ctx.fillStyle = s.color;
+      ctx.fill();
+      ctx.strokeStyle = "rgba(255, 255, 255, 0.35)";
+      ctx.lineWidth = 0.8;
+      ctx.stroke();
+      ctx.restore();
+    }
+
     requestAnimationFrame(frame);
   }
   frame();

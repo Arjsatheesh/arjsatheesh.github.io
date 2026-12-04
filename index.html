@@ -5,9 +5,9 @@
   <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
   <title>Arjun Satheesh | IT Support, Networking &amp; Logistics</title>
   <meta name="description" content="IT support, networking, logistics operations, and full-stack builder. B.Tech CSE graduate in Sharjah, UAE. Available immediately.">
-  <meta name="theme-color" content="#090D16">
+  <meta name="theme-color" content="#09090B">
   <link rel="canonical" href="https://arjsatheesh.github.io/">
-  <link rel="icon" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 64 64'%3E%3Crect width='64' height='64' rx='14' fill='%23090D16'/%3E%3Ctext x='32' y='45' font-size='36' font-family='sans-serif' font-weight='800' text-anchor='middle' fill='%2306B6D4'%3EA%3C/text%3E%3C/svg%3E">
+  <link rel="icon" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 64 64'%3E%3Crect width='64' height='64' rx='14' fill='%2309090B'/%3E%3Ctext x='32' y='45' font-size='36' font-family='sans-serif' font-weight='800' text-anchor='middle' fill='%23EF4444'%3EA%3C/text%3E%3C/svg%3E">
   <meta property="og:title" content="Arjun Satheesh | IT Support, Networking &amp; Logistics">
   <meta property="og:description" content="IT support, networking, logistics operations, and full-stack builder in Sharjah, UAE. Available immediately.">
   <meta property="og:type" content="website">
@@ -20,7 +20,8 @@
 </head>
 <body data-p="tech">
   <div id="bg-grid" aria-hidden="true"></div>
-  <canvas id="net" aria-hidden="true"></canvas>
+  <canvas id="liquid-canvas" aria-hidden="true"></canvas>
+  <canvas id="fx-canvas" aria-hidden="true"></canvas>
 
   <nav class="nav">
     <div class="container nav-inner">
@@ -43,6 +44,8 @@
       </div>
 
       <div class="nav-actions">
+        <span class="fill-meter" id="fill-meter" title="Scroll liquid level">≈ 10%</span>
+        <button class="btn sm" id="shatter-btn" type="button" title="Shatter glass effect">💥 Shatter</button>
         <button class="btn sm" onclick="openCV()">CV ⬇</button>
         <button class="avatar-btn" id="myprof" aria-label="About Arjun">
           <img data-cart alt="" width="26" height="26">
@@ -81,6 +84,7 @@
           <a class="btn" href="https://www.linkedin.com/in/arjunn-satheesh" target="_blank" rel="noopener">LinkedIn ↗</a>
           <button class="btn" id="more-btn">About</button>
         </div>
+        <p class="fx-hint">Interactive: Scroll to fill with crimson waves · Click anywhere to shatter glass</p>
       </div>
 
       <aside class="term" aria-label="Interactive help-desk troubleshooting demo">
