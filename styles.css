@@ -1866,9 +1866,14 @@ dialog::backdrop {
 }
 
 .bitmoji-canvas-wrap {
+  position: relative;
   width: 100%;
-  flex: 1 1 auto;
-  min-height: 220px;
+  flex: 1 1 0;
+  min-height: 0;
+  display: flex;
+  align-items: flex-end;
+  justify-content: center;
+  perspective: 960px;
   pointer-events: auto;
   cursor: grab;
   touch-action: none;
@@ -1878,10 +1883,78 @@ dialog::backdrop {
   cursor: grabbing;
 }
 
-.bitmoji-canvas-wrap canvas {
-  width: 100%;
+.bitmoji-avatar-shell {
+  position: relative;
   height: 100%;
-  display: block;
+  width: 100%;
+  display: flex;
+  align-items: flex-end;
+  justify-content: center;
+  transform-style: preserve-3d;
+  will-change: transform;
+  padding-bottom: 10px;
+}
+
+.bitmoji-avatar-glow {
+  position: absolute;
+  inset: 12% 10% 8%;
+  border-radius: 50%;
+  background: radial-gradient(circle, rgba(255, 166, 32, 0.24) 0%, rgba(99, 125, 255, 0.14) 48%, transparent 74%);
+  filter: blur(22px);
+  opacity: 0.72;
+  pointer-events: none;
+  transition: opacity 0.3s ease, background 0.35s ease;
+}
+
+.bitmoji-floor-shadow {
+  position: absolute;
+  bottom: 4px;
+  left: 50%;
+  width: 118px;
+  height: 18px;
+  transform: translateX(-50%);
+  border-radius: 50%;
+  background: radial-gradient(ellipse at center, rgba(0, 0, 0, 0.72) 0%, rgba(0, 0, 0, 0.28) 55%, transparent 78%);
+  pointer-events: none;
+}
+
+.bitmoji-avatar-img {
+  position: relative;
+  z-index: 2;
+  height: 100%;
+  width: auto;
+  max-width: 100%;
+  max-height: 380px;
+  object-fit: contain;
+  user-select: none;
+  -webkit-user-drag: none;
+  filter: drop-shadow(0 16px 26px rgba(0, 0, 0, 0.65));
+  transition: filter 0.3s ease;
+}
+
+.bitmoji-action-chip {
+  position: absolute;
+  bottom: 20px;
+  right: 4px;
+  z-index: 5;
+  padding: 4px 9px;
+  border-radius: 999px;
+  border: 1px solid rgba(255, 166, 32, 0.55);
+  background: rgba(15, 16, 22, 0.9);
+  color: #ffd384;
+  font: 500 10.5px var(--mono);
+  letter-spacing: 0.02em;
+  box-shadow: 0 8px 20px rgba(0, 0, 0, 0.5);
+  opacity: 0;
+  transform: translateY(6px) scale(0.92);
+  transition: opacity 0.24s ease, transform 0.24s ease;
+  pointer-events: none;
+  white-space: nowrap;
+}
+
+.bitmoji-action-chip.is-visible {
+  opacity: 1;
+  transform: translateY(0) scale(1);
 }
 
 .bitmoji-controls {
@@ -1920,7 +1993,7 @@ dialog::backdrop {
     right: 8px;
     bottom: 8px;
     width: 134px;
-    height: 210px;
+    height: 218px;
   }
 
   .bitmoji-bubble {
@@ -1930,8 +2003,13 @@ dialog::backdrop {
     font-size: 10.5px;
   }
 
-  .bitmoji-canvas-wrap {
-    min-height: 120px;
+  .bitmoji-action-chip {
+    display: none;
+  }
+
+  .bitmoji-floor-shadow {
+    width: 68px;
+    height: 10px;
   }
 
   .bitmoji-controls {
@@ -1954,7 +2032,7 @@ dialog::backdrop {
     right: 8px;
     bottom: 8px;
     width: 132px;
-    height: 186px;
+    height: 196px;
   }
 
   .bitmoji-bubble {
@@ -1962,10 +2040,6 @@ dialog::backdrop {
     margin-top: 20px;
     padding: 4px 8px;
     font-size: 9.5px;
-  }
-
-  .bitmoji-canvas-wrap {
-    min-height: 108px;
   }
 
   .bitmoji-controls {
