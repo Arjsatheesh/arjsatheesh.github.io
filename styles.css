@@ -1754,48 +1754,67 @@ dialog::backdrop {
   }
 }
 
-.cursor-trail-layer {
+.ag-particle-canvas {
   position: fixed;
   inset: 0;
+  width: 100%;
+  height: 100%;
+  z-index: 1;
   pointer-events: none;
-  overflow: hidden;
-  z-index: 9999;
 }
 
-.cursor-tile {
+.ag-spotlight-veil {
   position: fixed;
-  left: 0;
-  top: 0;
-  width: 40px;
-  height: 40px;
-  border-radius: 10px;
-  display: grid;
-  place-items: center;
-  font: 800 22px/1 var(--display, system-ui, sans-serif);
-  box-shadow: 0 8px 20px rgba(0, 0, 0, 0.45), 0 0 0 1px rgba(0, 0, 0, 0.18);
+  inset: 0;
+  z-index: 1;
   pointer-events: none;
-  user-select: none;
-  will-change: transform, opacity;
-  animation: cursorMagicPop 0.78s cubic-bezier(0.22, 1, 0.36, 1) forwards;
+  opacity: 0;
+  transition: opacity 0.35s ease;
+  background: radial-gradient(
+    420px circle at var(--ag-x, 50%) var(--ag-y, 50%),
+    rgba(91, 108, 255, 0.12) 0%,
+    rgba(255, 166, 32, 0.08) 38%,
+    transparent 72%
+  );
 }
 
-@keyframes cursorMagicPop {
-  0% {
-    opacity: 0;
-    transform: translate(-50%, -50%) rotate(var(--r, 0deg)) scale(0.45);
-  }
-  18% {
-    opacity: 1;
-    transform: translate(-50%, -50%) rotate(var(--r, 0deg)) scale(1.06);
-  }
-  52% {
-    opacity: 0.92;
-    transform: translate(-50%, -50%) rotate(var(--r, 0deg)) scale(1);
-  }
-  100% {
-    opacity: 0;
-    transform: translate(-50%, calc(-50% + 10px)) rotate(calc(var(--r, 0deg) + 6deg)) scale(0.78);
-  }
+.ag-spotlight-veil.is-active {
+  opacity: 1;
+}
+
+.project-card,
+.bento-card,
+.panel,
+.term,
+.btn-glass {
+  position: relative;
+}
+
+.project-card::after,
+.bento-card::after,
+.panel::after,
+.term::after {
+  content: "";
+  position: absolute;
+  inset: 0;
+  border-radius: inherit;
+  pointer-events: none;
+  opacity: 0;
+  transition: opacity 0.28s ease;
+  background: radial-gradient(
+    300px circle at var(--mx, 50%) var(--my, 50%),
+    rgba(255, 255, 255, 0.1) 0%,
+    rgba(255, 166, 32, 0.07) 36%,
+    rgba(91, 108, 255, 0.05) 58%,
+    transparent 76%
+  );
+}
+
+.project-card:hover::after,
+.bento-card:hover::after,
+.panel:hover::after,
+.term:hover::after {
+  opacity: 1;
 }
 
 @media (prefers-reduced-motion: reduce) {

@@ -632,64 +632,165 @@ runTerm();
 
 build(REV[location.hash.slice(1)] || "tech");
 
-/* ---------- CURSOR MAGIC TRAIL (Figma Riff inspired) ---------- */
-(function initCursorMagic() {
+/* ---------- GOOGLE ANTIGRAVITY AMBIENT PARTICLE & SPOTLIGHT HOVER ---------- */
+(function initAntigravityHover() {
   if (RM || window.matchMedia("(pointer: coarse)").matches) return;
 
-  const TILES = [
-    { ch: "&", bg: "#F5F5F3", fg: "#111111" },
-    { ch: "@", bg: "#22C55E", fg: "#FFFFFF" },
-    { ch: "+", bg: "#FFA620", fg: "#111111" },
-    { ch: "#", bg: "#2563EB", fg: "#FFFFFF" },
-    { ch: "*", bg: "#1C1C1E", fg: "#FFFFFF" },
-    { ch: "/", bg: "#38BDF8", fg: "#111111" },
-    { ch: "?", bg: "#C4B5FD", fg: "#111111" },
-    { ch: "!", bg: "#FDA4AF", fg: "#111111" },
-    { ch: "*", bg: "#ED4235", fg: "#FFFFFF" },
-    { ch: "%", bg: "#FF7A00", fg: "#FFFFFF" },
+  const canvas = document.createElement("canvas");
+  canvas.className = "ag-particle-canvas";
+  canvas.setAttribute("aria-hidden", "true");
+
+  const veil = document.createElement("div");
+  veil.className = "ag-spotlight-veil";
+  veil.setAttribute("aria-hidden", "true");
+
+  document.body.prepend(veil);
+  document.body.prepend(canvas);
+
+  const ctx = canvas.getContext("2d");
+  if (!ctx) return;
+
+  const PALETTE = [
+    [91, 108, 255],   // Antigravity electric indigo
+    [138, 180, 248],  // Luminous sky blue
+    [255, 166, 32],   // Warm amber gold
+    [237, 109, 101],  // Soft coral
+    [255, 255, 255],  // Starlight white
   ];
 
-  const layer = document.createElement("div");
-  layer.className = "cursor-trail-layer";
-  layer.setAttribute("aria-hidden", "true");
-  document.body.appendChild(layer);
+  let W = window.innerWidth;
+  let H = window.innerHeight;
+  let dpr = Math.min(window.devicePixelRatio || 1, 2);
+  let particles = [];
 
-  let lastX = -999;
-  let lastY = -999;
-  let idx = 0;
+  function initParticles() {
+    const count = Math.min(130, Math.max(70, Math.round((W * H) / 11500)));
+    particles = Array.from({ length: count }, (_, i) => {
+      const col = PALETTE[i % PALETTE.length];
+      return {
+        x: Math.random() * W,
+        y: Math.random() * H,
+        vx: (Math.random() - 0.5) * 0.42,
+        vy: (Math.random() - 0.5) * 0.42,
+        angle: Math.random() * Math.PI * 2,
+        len: 2.8 + Math.random() * 4.4,
+        baseAlpha: 0.16 + Math.random() * 0.34,
+        col,
+      };
+    });
+  }
+
+  function resize() {
+    W = window.innerWidth;
+    H = window.innerHeight;
+    dpr = Math.min(window.devicePixelRatio || 1, 2);
+    canvas.width = Math.floor(W * dpr);
+    canvas.height = Math.floor(H * dpr);
+    ctx.setTransform(dpr, 0, 0, dpr, 0, 0);
+    if (!particles.length) initParticles();
+  }
+  resize();
+  window.addEventListener("resize", resize);
+
+  const mouse = { x: -9999, y: -9999, active: false };
+  let smoothX = W * 0.5;
+  let smoothY = H * 0.45;
 
   window.addEventListener(
     "pointermove",
     (e) => {
       if (e.pointerType === "touch") return;
-      const dx = e.clientX - lastX;
-      const dy = e.clientY - lastY;
-      if (dx * dx + dy * dy < 1296) return;
+      mouse.x = e.clientX;
+      mouse.y = e.clientY;
+      mouse.active = true;
+      veil.classList.add("is-active");
+      veil.style.setProperty("--ag-x", `${e.clientX}px`);
+      veil.style.setProperty("--ag-y", `${e.clientY}px`);
 
-      lastX = e.clientX;
-      lastY = e.clientY;
-
-      const t = TILES[idx % TILES.length];
-      idx += 1;
-
-      const tile = document.createElement("span");
-      tile.className = "cursor-tile";
-      tile.textContent = t.ch;
-      tile.style.background = t.bg;
-      tile.style.color = t.fg;
-      tile.style.left = `${e.clientX + (Math.random() * 12 - 6)}px`;
-      tile.style.top = `${e.clientY + (Math.random() * 12 - 6)}px`;
-      tile.style.setProperty("--r", `${(Math.random() * 24 - 12).toFixed(1)}deg`);
-
-      layer.appendChild(tile);
-      if (layer.childElementCount > 14) {
-        layer.firstElementChild.remove();
+      const card = e.target.closest(".project-card, .bento-card, .panel, .term");
+      if (card) {
+        const r = card.getBoundingClientRect();
+        card.style.setProperty("--mx", `${e.clientX - r.left}px`);
+        card.style.setProperty("--my", `${e.clientY - r.top}px`);
       }
-      tile.addEventListener("animationend", () => tile.remove(), { once: true });
-      window.setTimeout(() => {
-        if (tile.isConnected) tile.remove();
-      }, 900);
     },
     { passive: true }
   );
+
+  window.addEventListener("pointerleave", () => {
+    mouse.active = false;
+    veil.classList.remove("is-active");
+  });
+
+  function frame(now) {
+    requestAnimationFrame(frame);
+    ctx.clearRect(0, 0, W, H);
+
+    if (mouse.active) {
+      smoothX += (mouse.x - smoothX) * 0.18;
+      smoothY += (mouse.y - smoothY) * 0.18;
+    }
+
+    const t = now * 0.0007;
+    const haloRadius = 155;
+    const influenceRadius = 260;
+
+    for (let i = 0; i < particles.length; i++) {
+      const p = particles[i];
+
+      // Ambient weightless drift
+      p.vx += Math.cos(t + i * 0.37) * 0.004;
+      p.vy += Math.sin(t + i * 0.53) * 0.004;
+
+      let highlight = 0;
+      if (mouse.active) {
+        const dx = p.x - smoothX;
+        const dy = p.y - smoothY;
+        const dist = Math.hypot(dx, dy) || 1;
+        if (dist < influenceRadius) {
+          const factor = 1 - dist / influenceRadius;
+          highlight = factor;
+          // Tangential orbital swirl + gentle spring toward haloRadius (antigravity ring)
+          const nx = dx / dist;
+          const ny = dy / dist;
+          const radialForce = (haloRadius - dist) * 0.0022 * factor;
+          const swirlForce = 0.055 * factor;
+          p.vx += nx * radialForce - ny * swirlForce;
+          p.vy += ny * radialForce + nx * swirlForce;
+        }
+      }
+
+      p.vx *= 0.96;
+      p.vy *= 0.96;
+      p.x += p.vx;
+      p.y += p.vy;
+
+      if (p.x < -12) p.x = W + 12;
+      else if (p.x > W + 12) p.x = -12;
+      if (p.y < -12) p.y = H + 12;
+      else if (p.y > H + 12) p.y = -12;
+
+      const speed = Math.hypot(p.vx, p.vy);
+      if (speed > 0.05) {
+        p.angle = Math.atan2(p.vy, p.vx);
+      }
+
+      const [r, g, b] = p.col;
+      const alpha = Math.min(0.92, p.baseAlpha + highlight * 0.56);
+      const drawLen = p.len + highlight * 4.5;
+
+      ctx.strokeStyle = `rgba(${r}, ${g}, ${b}, ${alpha.toFixed(3)})`;
+      ctx.lineWidth = 1.4 + highlight * 0.9;
+      ctx.lineCap = "round";
+
+      const ca = Math.cos(p.angle);
+      const sa = Math.sin(p.angle);
+      ctx.beginPath();
+      ctx.moveTo(p.x - ca * drawLen * 0.5, p.y - sa * drawLen * 0.5);
+      ctx.lineTo(p.x + ca * drawLen * 0.5, p.y + sa * drawLen * 0.5);
+      ctx.stroke();
+    }
+  }
+
+  requestAnimationFrame(frame);
 })();
