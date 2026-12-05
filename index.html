@@ -20,7 +20,7 @@
   <link rel="preconnect" href="https://fonts.googleapis.com">
   <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
   <link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Alex+Brush&family=Sacramento&family=Inter:wght@400;500;600&family=JetBrains+Mono:wght@400;500;600&display=swap">
-  <link rel="stylesheet" href="styles.css?v=20261204c">
+  <link rel="stylesheet" href="styles.css?v=20261205a">
 </head>
 <body data-p="tech">
   <div class="ambient-layer" aria-hidden="true">
@@ -125,7 +125,7 @@
           </ul>
 
           <div class="hero-cta">
-            <a class="btn-glass btn-glass-primary" href="mailto:arjunkrishnagudy1@gmail.com">
+            <a class="btn-glass btn-glass-primary" id="hire-cta-btn" href="mailto:arjunkrishnagudy1@gmail.com">
               <span>Hire Me</span>
               <span class="cta-emoji cta-emoji-top" aria-hidden="true">💼</span>
             </a>
@@ -146,31 +146,6 @@
         </div>
 
         <div class="hero-visual-col">
-          <div class="hero-avatar-stage">
-            <svg class="orbit-ring orbit-ring-1" width="320" height="70" viewBox="0 0 403 87" fill="none" aria-hidden="true">
-              <ellipse cx="201.5" cy="43.5" rx="199" ry="41" stroke="url(#orbitGrad1)" stroke-width="1.5"/>
-              <defs>
-                <linearGradient id="orbitGrad1" x1="0" y1="0" x2="403" y2="87" gradientUnits="userSpaceOnUse">
-                  <stop stop-color="#981C82" stop-opacity="0.7"/>
-                  <stop offset="0.5" stop-color="#ED6D65" stop-opacity="0.8"/>
-                  <stop offset="1" stop-color="#B07900" stop-opacity="0.5"/>
-                </linearGradient>
-              </defs>
-            </svg>
-            <svg class="orbit-ring orbit-ring-2" width="320" height="70" viewBox="0 0 403 87" fill="none" aria-hidden="true">
-              <ellipse cx="201.5" cy="43.5" rx="199" ry="41" stroke="rgba(255,255,255,0.28)" stroke-width="1.2"/>
-            </svg>
-            <div class="hero-photo-ring">
-              <img class="hero-photo" data-me alt="Photo of Arjun Satheesh" width="240" height="240">
-            </div>
-            <svg class="sparkle-star sparkle-star-lg" width="38" height="38" viewBox="0 0 61 61" fill="none" aria-hidden="true">
-              <path d="M30.5 0L37.46 18.81C38.27 21 40 22.73 42.19 23.54L61 30.5L42.19 37.46C40 38.27 38.27 40 37.46 42.19L30.5 61L23.54 42.19C22.73 40 21 38.27 18.81 37.46L0 30.5L18.81 23.54C21 22.73 22.73 21 23.54 18.81L30.5 0Z" fill="white"/>
-            </svg>
-            <svg class="sparkle-star sparkle-star-sm" width="16" height="16" viewBox="0 0 23 23" fill="none" aria-hidden="true">
-              <path d="M11.5 0L13.33 4.94C14.14 7.13 15.87 8.86 18.06 9.67L23 11.5L18.06 13.33C15.87 14.14 14.14 15.87 13.33 18.06L11.5 23L9.67 18.06C8.86 15.87 7.13 14.14 4.94 13.33L0 11.5L4.94 9.67C7.13 8.86 8.86 7.13 9.67 4.94L11.5 0Z" fill="#FFA620"/>
-            </svg>
-          </div>
-
           <aside class="term" aria-label="Interactive help-desk troubleshooting demo">
             <div class="term-bar">
               <div class="term-dots">
@@ -399,6 +374,20 @@
     </footer>
   </div>
 
+  <aside class="bitmoji-stage" id="bitmoji-stage" aria-label="Interactive 3D Bitmoji companion">
+    <button type="button" class="bitmoji-toggle" id="bitmoji-toggle" aria-expanded="true" title="Toggle interactive 3D buddy">—</button>
+    <div class="bitmoji-bubble" id="bitmoji-bubble" role="status" aria-live="polite">
+      <span id="bitmoji-bubble-text">Hai! 👋</span>
+    </div>
+    <div class="bitmoji-canvas-wrap" id="bitmoji-canvas-wrap" title="Drag to rotate 360°, click to say hi"></div>
+    <div class="bitmoji-controls">
+      <button type="button" class="bitmoji-ctrl-btn" id="bitmoji-spin-btn" title="Spin 360 degrees">↻ Spin</button>
+      <button type="button" class="bitmoji-ctrl-btn" id="bitmoji-wave-btn" title="Wave">👋 Wave</button>
+      <button type="button" class="bitmoji-ctrl-btn" id="bitmoji-reset-btn" title="Reset view">Reset</button>
+    </div>
+    <span class="bitmoji-hint">Drag to rotate 360°</span>
+  </aside>
+
   <dialog id="dlg" aria-labelledby="dt">
     <button class="x" type="button" aria-label="Close" onclick="dlg.close()">✕</button>
     <div class="mh">
@@ -408,7 +397,8 @@
     <div class="mb" id="db"></div>
   </dialog>
 
-  <script src="assets.js?v=20261204c"></script>
-  <script src="app.js?v=20261204c"></script>
+  <script src="assets.js?v=20261205a"></script>
+  <script src="app.js?v=20261205a"></script>
+  <script type="module" src="bitmoji3d.js?v=20261205a"></script>
 </body>
 </html>
