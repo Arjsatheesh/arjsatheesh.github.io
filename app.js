@@ -338,16 +338,6 @@ function renderProjectsSection(sec) {
         <ul class="tags">${it.tags.map((tag) => `<li>${tag}</li>`).join("")}</ul>
         ${linksHtml}
       </div>`;
-    card.addEventListener("click", () => {
-      if (window.bitmojiCompanion) {
-        window.bitmojiCompanion.react(
-          "impressed",
-          "impressed",
-          `Check out ${it.t}! 🚀`,
-          { faceForward: true }
-        );
-      }
-    });
     grid.appendChild(card);
   });
   sec.appendChild(wrap);
@@ -377,17 +367,6 @@ function renderExperienceSection(sec) {
       </div>
       <ul class="bullets">${it.d.map((line) => `<li>${line}</li>`).join("")}</ul>
       <ul class="tags">${it.tags.map((tag) => `<li>${tag}</li>`).join("")}</ul>`;
-    panel.addEventListener("click", () => {
-      if (window.bitmojiCompanion) {
-        const isLog = it.t.toLowerCase().includes("dtdc");
-        window.bitmojiCompanion.react(
-          isLog ? "logistics" : "thumbsup",
-          "happy",
-          `${it.t} — glad you checked! ✨`,
-          { faceForward: true }
-        );
-      }
-    });
     grid.appendChild(panel);
   });
   sec.appendChild(wrap);
@@ -417,16 +396,6 @@ function renderBentoSection(sec, key) {
       </div>
       <p>${it.d}</p>
       <ul class="tags">${it.tags.map((tag) => `<li>${tag}</li>`).join("")}</ul>`;
-    card.addEventListener("click", () => {
-      if (window.bitmojiCompanion) {
-        window.bitmojiCompanion.react(
-          key === "logistics" ? "logistics" : "triage",
-          "focused",
-          `${it.t} ready to deploy! 💡`,
-          { faceForward: true }
-        );
-      }
-    });
     grid.appendChild(card);
   });
   sec.appendChild(wrap);
@@ -454,30 +423,6 @@ document.querySelectorAll("#seg button, #seg-mobile button").forEach((btn) => {
     const next = btn.dataset.p;
     build(next);
     history.replaceState(null, "", "#" + KEY[next]);
-    if (window.bitmojiCompanion) {
-      if (next === "tech") {
-        window.bitmojiCompanion.react(
-          "triage",
-          "focused",
-          "IT Support mode! Ready to troubleshoot 💻",
-          { faceForward: true, jump: true }
-        );
-      } else if (next === "log") {
-        window.bitmojiCompanion.react(
-          "logistics",
-          "happy",
-          "Logistics mode! Tracking every parcel 📦",
-          { faceForward: true, jump: true }
-        );
-      } else {
-        window.bitmojiCompanion.react(
-          "showcase",
-          "excited",
-          "All skills & projects unlocked! ✨",
-          { faceForward: true, jump: true }
-        );
-      }
-    }
   });
 });
 
@@ -533,14 +478,6 @@ function showModal(title, html, withAvatar = false) {
 }
 
 window.openProfile = function openProfile() {
-  if (window.bitmojiCompanion) {
-    window.bitmojiCompanion.react(
-      "wave",
-      "wink",
-      "Here’s a quick look at my story! 👋",
-      { faceForward: true }
-    );
-  }
   showModal(
     "Arjun Satheesh",
     `<dl class="kv">
@@ -567,14 +504,6 @@ window.openProfile = function openProfile() {
 };
 
 window.openCV = function openCV() {
-  if (window.bitmojiCompanion) {
-    window.bitmojiCompanion.react(
-      "thumbsup",
-      "happy",
-      "Grab the CV tailored to your role! 📄",
-      { faceForward: true, jump: true }
-    );
-  }
   const all = [
     ["IT Support CV", "Arjun_Satheesh_It.pdf"],
     ["Logistics CV", "Arjun_Satheesh_Log.pdf"],
@@ -598,20 +527,6 @@ const WA_B64 = "OTE5OTQ2OTU3MjI0";
 window.openVerify = function openVerify() {
   window.open("https://wa.me/" + atob(WA_B64), "_blank", "noopener");
 };
-
-const hireCtaBtn = document.getElementById("hire-cta-btn");
-if (hireCtaBtn) {
-  hireCtaBtn.addEventListener("click", () => {
-    if (window.bitmojiCompanion) {
-      window.bitmojiCompanion.react(
-        "celebrate",
-        "excited",
-        "Let’s collaborate! Reach out anytime 🤝",
-        { faceForward: true, jump: true }
-      );
-    }
-  });
-}
 
 document.getElementById("myprof").addEventListener("click", window.openProfile);
 document.getElementById("more-btn").addEventListener("click", window.openProfile);
@@ -712,14 +627,6 @@ function runTerm() {
 }
 document.getElementById("term-replay").addEventListener("click", () => {
   runTerm();
-  if (window.bitmojiCompanion) {
-    window.bitmojiCompanion.react(
-      "triage",
-      "focused",
-      "Running network diagnostics… ✔",
-      { faceForward: true }
-    );
-  }
 });
 runTerm();
 
