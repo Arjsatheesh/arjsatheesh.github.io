@@ -631,3 +631,65 @@ document.getElementById("term-replay").addEventListener("click", () => {
 runTerm();
 
 build(REV[location.hash.slice(1)] || "tech");
+
+/* ---------- CURSOR MAGIC TRAIL (Figma Riff inspired) ---------- */
+(function initCursorMagic() {
+  if (RM || window.matchMedia("(pointer: coarse)").matches) return;
+
+  const TILES = [
+    { ch: "&", bg: "#F5F5F3", fg: "#111111" },
+    { ch: "@", bg: "#22C55E", fg: "#FFFFFF" },
+    { ch: "+", bg: "#FFA620", fg: "#111111" },
+    { ch: "#", bg: "#2563EB", fg: "#FFFFFF" },
+    { ch: "*", bg: "#1C1C1E", fg: "#FFFFFF" },
+    { ch: "/", bg: "#38BDF8", fg: "#111111" },
+    { ch: "?", bg: "#C4B5FD", fg: "#111111" },
+    { ch: "!", bg: "#FDA4AF", fg: "#111111" },
+    { ch: "*", bg: "#ED4235", fg: "#FFFFFF" },
+    { ch: "%", bg: "#FF7A00", fg: "#FFFFFF" },
+  ];
+
+  const layer = document.createElement("div");
+  layer.className = "cursor-trail-layer";
+  layer.setAttribute("aria-hidden", "true");
+  document.body.appendChild(layer);
+
+  let lastX = -999;
+  let lastY = -999;
+  let idx = 0;
+
+  window.addEventListener(
+    "pointermove",
+    (e) => {
+      if (e.pointerType === "touch") return;
+      const dx = e.clientX - lastX;
+      const dy = e.clientY - lastY;
+      if (dx * dx + dy * dy < 1296) return;
+
+      lastX = e.clientX;
+      lastY = e.clientY;
+
+      const t = TILES[idx % TILES.length];
+      idx += 1;
+
+      const tile = document.createElement("span");
+      tile.className = "cursor-tile";
+      tile.textContent = t.ch;
+      tile.style.background = t.bg;
+      tile.style.color = t.fg;
+      tile.style.left = `${e.clientX + (Math.random() * 12 - 6)}px`;
+      tile.style.top = `${e.clientY + (Math.random() * 12 - 6)}px`;
+      tile.style.setProperty("--r", `${(Math.random() * 24 - 12).toFixed(1)}deg`);
+
+      layer.appendChild(tile);
+      if (layer.childElementCount > 14) {
+        layer.firstElementChild.remove();
+      }
+      tile.addEventListener("animationend", () => tile.remove(), { once: true });
+      window.setTimeout(() => {
+        if (tile.isConnected) tile.remove();
+      }, 900);
+    },
+    { passive: true }
+  );
+})();

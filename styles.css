@@ -1754,6 +1754,50 @@ dialog::backdrop {
   }
 }
 
+.cursor-trail-layer {
+  position: fixed;
+  inset: 0;
+  pointer-events: none;
+  overflow: hidden;
+  z-index: 9999;
+}
+
+.cursor-tile {
+  position: fixed;
+  left: 0;
+  top: 0;
+  width: 40px;
+  height: 40px;
+  border-radius: 10px;
+  display: grid;
+  place-items: center;
+  font: 800 22px/1 var(--display, system-ui, sans-serif);
+  box-shadow: 0 8px 20px rgba(0, 0, 0, 0.45), 0 0 0 1px rgba(0, 0, 0, 0.18);
+  pointer-events: none;
+  user-select: none;
+  will-change: transform, opacity;
+  animation: cursorMagicPop 0.78s cubic-bezier(0.22, 1, 0.36, 1) forwards;
+}
+
+@keyframes cursorMagicPop {
+  0% {
+    opacity: 0;
+    transform: translate(-50%, -50%) rotate(var(--r, 0deg)) scale(0.45);
+  }
+  18% {
+    opacity: 1;
+    transform: translate(-50%, -50%) rotate(var(--r, 0deg)) scale(1.06);
+  }
+  52% {
+    opacity: 0.92;
+    transform: translate(-50%, -50%) rotate(var(--r, 0deg)) scale(1);
+  }
+  100% {
+    opacity: 0;
+    transform: translate(-50%, calc(-50% + 10px)) rotate(calc(var(--r, 0deg) + 6deg)) scale(0.78);
+  }
+}
+
 @media (prefers-reduced-motion: reduce) {
   *,
   *::before,
