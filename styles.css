@@ -1919,19 +1919,19 @@ dialog::backdrop {
   .bitmoji-stage {
     right: 8px;
     bottom: 8px;
-    width: 158px;
-    height: 242px;
+    width: 134px;
+    height: 210px;
   }
 
   .bitmoji-bubble {
-    max-width: 156px;
-    margin-top: 24px;
-    padding: 6px 10px;
-    font-size: 11px;
+    max-width: 146px;
+    margin-top: 22px;
+    padding: 5px 9px;
+    font-size: 10.5px;
   }
 
   .bitmoji-canvas-wrap {
-    min-height: 136px;
+    min-height: 120px;
   }
 
   .bitmoji-controls {
@@ -1946,6 +1946,35 @@ dialog::backdrop {
 
   .bitmoji-hint {
     display: none;
+  }
+}
+
+@media (max-width: 640px) {
+  .bitmoji-stage {
+    right: 8px;
+    bottom: 8px;
+    width: 132px;
+    height: 186px;
+  }
+
+  .bitmoji-bubble {
+    max-width: 130px;
+    margin-top: 20px;
+    padding: 4px 8px;
+    font-size: 9.5px;
+  }
+
+  .bitmoji-canvas-wrap {
+    min-height: 108px;
+  }
+
+  .bitmoji-controls {
+    gap: 3px;
+  }
+
+  .bitmoji-ctrl-btn {
+    padding: 2px 5px;
+    font-size: 9px;
   }
 }
 
