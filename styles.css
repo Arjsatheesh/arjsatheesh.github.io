@@ -22,8 +22,8 @@ body[data-p="tech"] {
 }
 
 body[data-p="log"] {
-  --acc: #10b981;
-  --acc-grad: linear-gradient(125deg, #065f46 0%, #10b981 52%, #38bdf8 100%);
+  --acc: #ef4444;
+  --acc-grad: linear-gradient(125deg, #991b1b 0%, #ef4444 48%, #ffffff 100%);
 }
 
 body[data-p="all"] {
@@ -1835,8 +1835,8 @@ dialog::backdrop {
 body[data-p="log"] .glow-ellipse-1 {
   background: radial-gradient(
     circle,
-    rgba(16, 185, 129, 0.3) 0%,
-    rgba(16, 185, 129, 0.1) 40%,
+    rgba(220, 38, 38, 0.34) 0%,
+    rgba(220, 38, 38, 0.12) 40%,
     transparent 72%
   );
 }
@@ -1844,8 +1844,8 @@ body[data-p="log"] .glow-ellipse-1 {
 body[data-p="log"] .glow-ellipse-2 {
   background: radial-gradient(
     circle,
-    rgba(14, 165, 233, 0.32) 0%,
-    rgba(14, 165, 233, 0.11) 42%,
+    rgba(255, 255, 255, 0.16) 0%,
+    rgba(239, 68, 68, 0.14) 44%,
     transparent 74%
   );
 }
@@ -1853,65 +1853,65 @@ body[data-p="log"] .glow-ellipse-2 {
 body[data-p="log"] .glow-ellipse-3 {
   background: radial-gradient(
     circle,
-    rgba(245, 158, 11, 0.22) 0%,
-    rgba(245, 158, 11, 0.08) 40%,
+    rgba(239, 68, 68, 0.24) 0%,
+    rgba(255, 255, 255, 0.08) 42%,
     transparent 72%
   );
 }
 
 body[data-p="log"] .glow-mid-aura {
   background:
-    radial-gradient(ellipse at 28% 48%, rgba(16, 185, 129, 0.24) 0%, rgba(16, 185, 129, 0.08) 32%, transparent 56%),
-    radial-gradient(ellipse at 65% 54%, rgba(56, 189, 248, 0.22) 0%, rgba(56, 189, 248, 0.07) 32%, transparent 56%),
-    radial-gradient(ellipse at 82% 34%, rgba(245, 158, 11, 0.16) 0%, rgba(245, 158, 11, 0.05) 30%, transparent 54%);
+    radial-gradient(ellipse at 28% 48%, rgba(220, 38, 38, 0.28) 0%, rgba(220, 38, 38, 0.09) 32%, transparent 56%),
+    radial-gradient(ellipse at 65% 54%, rgba(255, 255, 255, 0.12) 0%, rgba(255, 255, 255, 0.04) 32%, transparent 56%),
+    radial-gradient(ellipse at 82% 34%, rgba(239, 68, 68, 0.18) 0%, rgba(239, 68, 68, 0.06) 30%, transparent 54%);
 }
 
 body[data-p="log"] .glow-footer-aura {
   background:
-    radial-gradient(ellipse at 25% 55%, rgba(16, 185, 129, 0.24), transparent 60%),
-    radial-gradient(ellipse at 72% 45%, rgba(56, 189, 248, 0.22), transparent 60%);
+    radial-gradient(ellipse at 25% 55%, rgba(220, 38, 38, 0.28), transparent 60%),
+    radial-gradient(ellipse at 72% 45%, rgba(255, 255, 255, 0.14), transparent 60%);
 }
 
 body[data-p="log"] .backdrop-veil {
-  background: rgba(5, 16, 20, 0.32);
+  background: rgba(16, 4, 6, 0.34);
 }
 
 body[data-p="log"] .orbit-ring {
-  filter: hue-rotate(124deg) saturate(1.18);
+  filter: hue-rotate(-14deg) saturate(1.35) brightness(1.06);
 }
 
 body[data-p="log"] .hero-photo-ring {
-  box-shadow: 0 0 44px rgba(16, 185, 129, 0.38);
+  box-shadow: 0 0 44px rgba(239, 68, 68, 0.42), 0 0 18px rgba(255, 255, 255, 0.16);
 }
 
 body[data-p="log"] .segmented button[aria-pressed="true"] {
-  border-color: rgba(16, 185, 129, 0.65);
-  box-shadow: 0 0 18px rgba(16, 185, 129, 0.22);
+  border-color: rgba(239, 68, 68, 0.72);
+  box-shadow: 0 0 18px rgba(239, 68, 68, 0.26);
 }
 
 body[data-p="log"] .term {
-  background: rgba(10, 20, 22, 0.78);
+  background: rgba(22, 8, 10, 0.78);
   backdrop-filter: blur(8px);
-  border-color: rgba(16, 185, 129, 0.36);
-  box-shadow: 0 24px 54px -18px rgba(0, 0, 0, 0.72), 0 0 28px rgba(16, 185, 129, 0.12);
+  border-color: rgba(239, 68, 68, 0.4);
+  box-shadow: 0 24px 54px -18px rgba(0, 0, 0, 0.75), 0 0 28px rgba(239, 68, 68, 0.14);
 }
 
 body[data-p="log"] .marquee-band {
-  background: linear-gradient(90deg, #071b16 0%, #0a2926 50%, #071923 100%);
-  border-top: 1px solid rgba(16, 185, 129, 0.45);
-  border-bottom: 1px solid rgba(56, 189, 248, 0.42);
-  box-shadow: 0 0 28px rgba(16, 185, 129, 0.22);
+  background: linear-gradient(90deg, #2b090d 0%, #8f1d1d 50%, #24070a 100%);
+  border-top: 1px solid rgba(255, 255, 255, 0.48);
+  border-bottom: 1px solid rgba(239, 68, 68, 0.56);
+  box-shadow: 0 0 28px rgba(220, 38, 38, 0.28);
 }
 
 body[data-p="log"] .marquee-star path {
-  fill: #34d399;
+  fill: #ffffff;
 }
 
 body[data-p="log"] .ag-spotlight-veil {
   background: radial-gradient(
     420px circle at var(--ag-x, 50%) var(--ag-y, 50%),
-    rgba(16, 185, 129, 0.13) 0%,
-    rgba(56, 189, 248, 0.08) 38%,
+    rgba(239, 68, 68, 0.14) 0%,
+    rgba(255, 255, 255, 0.07) 38%,
     transparent 72%
   );
 }
@@ -1922,61 +1922,61 @@ body[data-p="log"] .panel::after,
 body[data-p="log"] .term::after {
   background: radial-gradient(
     300px circle at var(--mx, 50%) var(--my, 50%),
-    rgba(255, 255, 255, 0.1) 0%,
-    rgba(16, 185, 129, 0.09) 36%,
-    rgba(56, 189, 248, 0.07) 58%,
+    rgba(255, 255, 255, 0.12) 0%,
+    rgba(239, 68, 68, 0.11) 36%,
+    rgba(255, 255, 255, 0.05) 58%,
     transparent 76%
   );
 }
 
-/* Distinct Blueprint Treatment for the Logistics Section Itself (in any persona) */
+/* Distinct Red & White Blueprint Treatment for the Logistics Section Itself (in any persona) */
 #r-logistics .container {
   position: relative;
 }
 
 #r-logistics .section-kicker {
-  color: #34d399;
+  color: #f87171;
 }
 
 #r-logistics .tapered-underline line {
-  stroke: #34d399;
+  stroke: #ef4444;
 }
 
 #r-logistics .bento-card {
-  border-color: rgba(16, 185, 129, 0.34);
-  background-color: rgba(7, 20, 22, 0.78);
+  border-color: rgba(239, 68, 68, 0.36);
+  background-color: rgba(22, 8, 10, 0.8);
   background-image:
-    linear-gradient(180deg, rgba(16, 185, 129, 0.14) 0%, rgba(56, 189, 248, 0.04) 100%),
+    linear-gradient(180deg, rgba(220, 38, 38, 0.16) 0%, rgba(255, 255, 255, 0.03) 100%),
     repeating-linear-gradient(
       90deg,
-      rgba(16, 185, 129, 0.04) 0 1px,
+      rgba(255, 255, 255, 0.035) 0 1px,
       transparent 1px 28px
     );
-  box-shadow: inset 0 2px 0 rgba(52, 211, 153, 0.45);
+  box-shadow: inset 0 2px 0 rgba(255, 255, 255, 0.42);
 }
 
 #r-logistics .bento-card:hover {
-  border-color: rgba(56, 189, 248, 0.68);
-  box-shadow: 0 18px 42px rgba(0, 0, 0, 0.55), 0 0 26px rgba(16, 185, 129, 0.2);
+  border-color: rgba(255, 255, 255, 0.52);
+  box-shadow: 0 18px 42px rgba(0, 0, 0, 0.58), 0 0 26px rgba(239, 68, 68, 0.24);
 }
 
 #r-logistics .bento-ic {
-  border-color: rgba(16, 185, 129, 0.48);
-  background: rgba(16, 185, 129, 0.14);
+  border-color: rgba(239, 68, 68, 0.52);
+  background: rgba(239, 68, 68, 0.16);
 }
 
 #r-logistics .bento-sub {
-  color: #34d399;
+  color: #fca5a5;
 }
 
 #r-logistics .tags li {
-  border-color: rgba(56, 189, 248, 0.28);
-  background: rgba(14, 165, 233, 0.08);
-  color: #bae6fd;
+  border-color: rgba(255, 255, 255, 0.28);
+  background: rgba(239, 68, 68, 0.12);
+  color: #ffffff;
 }
 
 /* ===========================
-   Animated Harbor Container Crane Background (Logistics Mode)
+   Interactive Live Harbor Container Crane Yard (Logistics Mode)
    =========================== */
 
 .logistics-bg-scene {
@@ -1985,12 +1985,12 @@ body[data-p="log"] .term::after {
   pointer-events: none;
   opacity: 0;
   visibility: hidden;
-  transition: opacity 0.6s ease, visibility 0.6s ease;
+  transition: opacity 0.55s ease, visibility 0.55s ease;
   overflow: hidden;
 }
 
 body[data-p="log"] .logistics-bg-scene {
-  opacity: 0.52;
+  opacity: 0.72;
   visibility: visible;
 }
 
@@ -1998,6 +1998,16 @@ body[data-p="log"] .logistics-bg-scene {
   width: 100%;
   height: 100%;
   display: block;
+}
+
+body[data-p="log"].lg-grab-cursor {
+  cursor: grab;
+}
+
+body[data-p="log"].lg-dragging-cursor,
+body[data-p="log"].lg-dragging-cursor * {
+  cursor: grabbing !important;
+  user-select: none !important;
 }
 
 .lg-route-dash {
@@ -2028,164 +2038,140 @@ body[data-p="log"] .logistics-bg-scene {
   }
 }
 
-/* 14s Synchronized Container Crane Loading Loop (negative delay starts mid-carry immediately) */
-.lg-trolley {
-  animation: lgTrolleyX 14s cubic-bezier(0.45, 0.05, 0.55, 0.95) -5.2s infinite;
+.lg-bay-zone {
+  transition: opacity 0.2s ease, filter 0.2s ease;
 }
 
-.lg-cables {
-  transform-origin: 0 2px;
-  animation: lgCableScale 14s cubic-bezier(0.45, 0.05, 0.55, 0.95) -5.2s infinite;
+.lg-bay-zone.is-target .lg-bay-pad {
+  stroke: #ffffff;
+  stroke-opacity: 0.95;
+  fill: rgba(239, 68, 68, 0.22);
 }
 
-.lg-spreader {
-  animation: lgSpreaderY 14s cubic-bezier(0.45, 0.05, 0.55, 0.95) -5.2s infinite;
+.lg-bay-zone.is-target .lg-bay-label {
+  fill: #ffffff;
 }
 
-.lg-carried-box {
-  animation: lgCarriedOpacity 14s linear -5.2s infinite;
+.lg-box {
+  transition: opacity 0.18s ease, filter 0.18s ease;
 }
 
-.lg-pickup-top {
-  animation: lgPickupRestock 14s linear -5.2s infinite;
+.lg-box.is-hovered {
+  filter: drop-shadow(0 0 10px rgba(255, 255, 255, 0.45));
 }
 
-.lg-dropped-box {
-  animation: lgDroppedOpacity 14s linear -5.2s infinite;
+.lg-box.is-held {
+  filter: drop-shadow(0 12px 24px rgba(0, 0, 0, 0.65)) drop-shadow(0 0 14px rgba(239, 68, 68, 0.5));
 }
 
-.lg-truck-rig {
-  animation: lgTruckRoll 14s ease-in-out -5.2s infinite;
+/* Compact Responsive Red & White Yard Controls HUD */
+.lg-hud {
+  position: fixed;
+  right: 20px;
+  bottom: 20px;
+  z-index: 45;
+  display: none;
+  align-items: center;
+  gap: 8px;
+  flex-wrap: wrap;
+  max-width: calc(100vw - 32px);
+  padding: 7px 10px;
+  border-radius: 999px;
+  background: rgba(18, 6, 8, 0.86);
+  backdrop-filter: blur(12px);
+  border: 1px solid rgba(255, 255, 255, 0.24);
+  box-shadow: 0 14px 34px rgba(0, 0, 0, 0.58), 0 0 22px rgba(239, 68, 68, 0.22);
 }
 
-@keyframes lgTrolleyX {
-  0%,
-  28% {
-    transform: translateX(0px);
-  }
-  50%,
-  84% {
-    transform: translateX(150px);
-  }
-  98%,
-  100% {
-    transform: translateX(0px);
-  }
+body[data-p="log"] .lg-hud {
+  display: flex;
 }
 
-@keyframes lgSpreaderY {
-  0% {
-    transform: translateY(52px);
-  }
-  10%,
-  14% {
-    transform: translateY(448px);
-  }
-  28%,
-  50% {
-    transform: translateY(52px);
-  }
-  60%,
-  68% {
-    transform: translateY(498px);
-  }
-  80%,
-  100% {
-    transform: translateY(52px);
-  }
+.lg-hud-status {
+  font-family: var(--mono);
+  font-size: 11px;
+  letter-spacing: 0.06em;
+  text-transform: uppercase;
+  color: #ffffff;
+  padding: 0 6px;
+  white-space: nowrap;
 }
 
-@keyframes lgCableScale {
-  0% {
-    transform: scaleY(0.104);
-  }
-  10%,
-  14% {
-    transform: scaleY(0.896);
-  }
-  28%,
-  50% {
-    transform: scaleY(0.104);
-  }
-  60%,
-  68% {
-    transform: scaleY(0.996);
-  }
-  80%,
-  100% {
-    transform: scaleY(0.104);
-  }
+.lg-hud-dot {
+  width: 7px;
+  height: 7px;
+  border-radius: 999px;
+  background: #ef4444;
+  box-shadow: 0 0 10px #ef4444;
+  flex-shrink: 0;
 }
 
-@keyframes lgCarriedOpacity {
-  0%,
-  11% {
-    opacity: 0;
-  }
-  12%,
-  64% {
-    opacity: 1;
-  }
-  65%,
-  100% {
-    opacity: 0;
-  }
+.lg-hud-btn {
+  appearance: none;
+  border: 1px solid rgba(255, 255, 255, 0.28);
+  background: rgba(255, 255, 255, 0.07);
+  color: #ffffff;
+  font-family: var(--mono);
+  font-size: 11px;
+  font-weight: 500;
+  letter-spacing: 0.03em;
+  padding: 5px 10px;
+  border-radius: 999px;
+  cursor: pointer;
+  transition: background 0.18s ease, border-color 0.18s ease, transform 0.15s ease;
 }
 
-@keyframes lgPickupRestock {
-  0%,
-  11% {
-    opacity: 1;
-  }
-  12%,
-  72% {
-    opacity: 0;
-  }
-  86%,
-  100% {
-    opacity: 1;
-  }
+.lg-hud-btn:hover {
+  background: rgba(239, 68, 68, 0.28);
+  border-color: #ef4444;
+  transform: translateY(-1px);
 }
 
-@keyframes lgDroppedOpacity {
-  0%,
-  63% {
-    opacity: 0;
-  }
-  64%,
-  96% {
-    opacity: 1;
-  }
-  98%,
-  100% {
-    opacity: 0;
-  }
+.lg-hud-btn.is-primary {
+  background: #ef4444;
+  border-color: #ffffff;
+  color: #ffffff;
 }
 
-@keyframes lgTruckRoll {
-  0%,
-  74% {
-    transform: translateX(0px);
-    opacity: 1;
-  }
-  88% {
-    transform: translateX(150px);
-    opacity: 0;
-  }
-  91% {
-    transform: translateX(-85px);
-    opacity: 0;
-  }
-  98%,
-  100% {
-    transform: translateX(0px);
-    opacity: 1;
-  }
+.lg-hud-btn.is-primary:hover {
+  background: #dc2626;
+}
+
+.lg-hud-btn[aria-pressed="true"] {
+  background: #ffffff;
+  color: #991b1b;
+  border-color: #ffffff;
 }
 
 @media (max-width: 760px) {
   body[data-p="log"] .logistics-bg-scene {
-    opacity: 0.3;
+    opacity: 0.56;
+  }
+
+  .lg-hud {
+    right: 50%;
+    transform: translateX(50%);
+    bottom: 12px;
+    border-radius: 16px;
+    padding: 6px 8px;
+    gap: 5px;
+    justify-content: center;
+  }
+
+  .lg-hud-status {
+    width: 100%;
+    text-align: center;
+    font-size: 10px;
+    padding: 0 2px 2px;
+  }
+
+  .lg-hud-dot {
+    display: none;
+  }
+
+  .lg-hud-btn {
+    padding: 5px 8px;
+    font-size: 10.5px;
   }
 }
 

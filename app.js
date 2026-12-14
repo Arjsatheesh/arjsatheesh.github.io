@@ -697,11 +697,11 @@ build(REV[location.hash.slice(1)] || "tech");
       [255, 255, 255],  // Starlight white
     ],
     log: [
-      [16, 185, 129],   // Freight emerald
-      [56, 189, 248],   // Dispatch cyan
-      [110, 231, 183],  // Mint telemetry
-      [245, 158, 11],   // Cargo safety amber
+      [239, 68, 68],    // Crimson red
       [255, 255, 255],  // Crisp white
+      [248, 113, 113],  // Light red highlight
+      [220, 38, 38],    // Deep crimson
+      [254, 226, 226],  // Soft red-white
     ],
     all: [
       [244, 235, 151],  // Warm cream gold
@@ -847,4 +847,788 @@ build(REV[location.hash.slice(1)] || "tech");
   }
 
   requestAnimationFrame(frame);
+})();
+
+/* ===========================================================
+   Interactive Live Red & White Container Yard & Crane Physics
+   =========================================================== */
+(() => {
+  const svg = document.getElementById("lg-svg");
+  const scene = document.getElementById("lg-scene");
+  const baysLayer = document.getElementById("lg-bays-layer");
+  const boxesLayer = document.getElementById("lg-boxes-layer");
+  const truckRig = document.getElementById("lg-truck-rig");
+  const truckCargoLayer = document.getElementById("lg-truck-cargo-layer");
+  const trolleyEl = document.getElementById("lg-trolley");
+  const cableL = document.getElementById("lg-cable-l");
+  const cableR = document.getElementById("lg-cable-r");
+  const spreaderEl = document.getElementById("lg-spreader");
+  const carriedLayer = document.getElementById("lg-carried-layer");
+  const hudEl = document.getElementById("lg-hud");
+  const hudStatus = document.getElementById("lg-hud-status");
+  const addBtn = document.getElementById("lg-add-btn");
+  const dispatchBtn = document.getElementById("lg-dispatch-btn");
+  const autoBtn = document.getElementById("lg-auto-btn");
+  const resetBtn = document.getElementById("lg-reset-btn");
+
+  if (!svg || !scene || !baysLayer || !boxesLayer || !truckRig || !trolleyEl || !spreaderEl) {
+    return;
+  }
+
+  const SVG_NS = "http://www.w3.org/2000/svg";
+  const BOX_W = 104;
+  const BOX_H = 48;
+  const BOOM_Y = 206;
+  const CODES = ["DXB", "SHJ", "AUH", "JEB", "OPS", "LOG", "UAE", "GCC"];
+
+  const reduceMotion =
+    window.matchMedia && window.matchMedia("(prefers-reduced-motion: reduce)").matches;
+
+  const BAYS = [
+    { id: 0, name: "QUAY", x: 506, floorY: 780, max: 4 },
+    { id: 1, name: "STAGING", x: 640, floorY: 780, max: 5 },
+    { id: 2, name: "STACK", x: 774, floorY: 780, max: 5 },
+    { id: 3, name: "TRUCK", x: 928, floorY: 736, max: 4 },
+  ];
+
+  let nextSeq = 10;
+  let stacks = [[], [], [], []];
+  let dispatchedCount = 0;
+  let autoEnabled = !reduceMotion;
+  let truckOffsetX = 0;
+  let truckOpacity = 1;
+
+  const crane = { x: 640, hoist: 120, tx: 640, thoist: 120 };
+  let job = null;
+  let held = null;
+  let targetBayIdx = -1;
+  let hoveredBayIdx = -1;
+  let hoveredBoxId = null;
+  let truckRun = null;
+  let idleTimer = 0;
+  let lastTs = performance.now();
+
+  function mkSvg(tag, attrs = {}) {
+    const el = document.createElementNS(SVG_NS, tag);
+    for (const [k, v] of Object.entries(attrs)) {
+      el.setAttribute(k, String(v));
+    }
+    return el;
+  }
+
+  function makeBox(variant, codeNum) {
+    const id = nextSeq++;
+    const num = String(codeNum ?? id).padStart(2, "0");
+    const prefix = CODES[id % CODES.length];
+    return {
+      id,
+      variant: variant || (id % 2 === 0 ? "red" : "white"),
+      label: `${prefix}-${num}`,
+    };
+  }
+
+  function seedYard() {
+    nextSeq = 1;
+    dispatchedCount = 0;
+    truckOffsetX = 0;
+    truckOpacity = 1;
+    truckRun = null;
+    job = null;
+    held = null;
+    stacks = [
+      [makeBox("red", 1), makeBox("white", 2)],
+      [makeBox("white", 3), makeBox("red", 4)],
+      [makeBox("red", 5), makeBox("white", 6)],
+      [makeBox("red", 7)],
+    ];
+    crane.x = 640;
+    crane.tx = 640;
+    crane.hoist = 115;
+    crane.thoist = 115;
+    idleTimer = 1.6;
+    renderAll();
+  }
+
+  function boxRectFor(bayIdx, stackIdx) {
+    const bay = BAYS[bayIdx];
+    const cx = bay.x + (bayIdx === 3 ? truckOffsetX : 0);
+    const y = bay.floorY - (stackIdx + 1) * BOX_H;
+    return { x: cx - BOX_W / 2, y, w: BOX_W, h: BOX_H, cx };
+  }
+
+  function buildContainerSvg(box, x, y, extraClass = "") {
+    const isRed = box.variant === "red";
+    const g = mkSvg("g", {
+      class: `lg-box ${extraClass}`.trim(),
+      transform: `translate(${x}, ${y})`,
+      "data-box-id": box.id,
+    });
+
+    const stroke = isRed ? "#ffffff" : "#dc2626";
+    const ribStroke = isRed ? "rgba(255, 255, 255, 0.42)" : "rgba(220, 38, 38, 0.34)";
+    const badgeFill = isRed ? "rgba(255, 255, 255, 0.94)" : "#dc2626";
+    const textFill = isRed ? "#991b1b" : "#ffffff";
+
+    g.appendChild(
+      mkSvg("rect", {
+        x: 0,
+        y: 0,
+        width: BOX_W,
+        height: BOX_H,
+        rx: 3,
+        fill: isRed ? "url(#lgBoxRed)" : "url(#lgBoxWhite)",
+        stroke,
+        "stroke-width": 1.6,
+      })
+    );
+
+    for (let rx = 18; rx <= BOX_W - 18; rx += 17) {
+      g.appendChild(
+        mkSvg("line", {
+          x1: rx,
+          y1: 7,
+          x2: rx,
+          y2: BOX_H - 7,
+          stroke: ribStroke,
+          "stroke-width": 1.2,
+        })
+      );
+    }
+
+    g.appendChild(
+      mkSvg("rect", {
+        x: 6,
+        y: 5,
+        width: 52,
+        height: 15,
+        rx: 2,
+        fill: badgeFill,
+      })
+    );
+
+    const txt = mkSvg("text", {
+      x: 32,
+      y: 15.5,
+      "text-anchor": "middle",
+      "font-family": "JetBrains Mono, ui-monospace, monospace",
+      "font-size": 9.5,
+      "font-weight": 700,
+      fill: textFill,
+    });
+    txt.textContent = box.label;
+    g.appendChild(txt);
+
+    return g;
+  }
+
+  function renderBays() {
+    baysLayer.innerHTML = "";
+    for (let i = 0; i < BAYS.length; i++) {
+      const bay = BAYS[i];
+      const isTarget = i === targetBayIdx || i === hoveredBayIdx;
+      const g = mkSvg("g", {
+        class: `lg-bay-zone${isTarget ? " is-target" : ""}`,
+        "data-bay": i,
+      });
+
+      const padW = BOX_W + 16;
+      g.appendChild(
+        mkSvg("rect", {
+          class: "lg-bay-pad",
+          x: bay.x - padW / 2,
+          y: bay.floorY - 8,
+          width: padW,
+          height: 8,
+          rx: 2,
+          fill: "rgba(239, 68, 68, 0.14)",
+          stroke: "rgba(255, 255, 255, 0.36)",
+          "stroke-width": 1,
+        })
+      );
+
+      if (held || isTarget) {
+        g.appendChild(
+          mkSvg("rect", {
+            x: bay.x - BOX_W / 2 - 4,
+            y: bay.floorY - bay.max * BOX_H - 6,
+            width: BOX_W + 8,
+            height: bay.max * BOX_H + 6,
+            rx: 4,
+            fill: isTarget ? "rgba(239, 68, 68, 0.09)" : "none",
+            stroke: isTarget ? "#ffffff" : "rgba(255, 255, 255, 0.24)",
+            "stroke-dasharray": "5 5",
+            "stroke-width": 1.2,
+          })
+        );
+      }
+
+      const lbl = mkSvg("text", {
+        class: "lg-bay-label",
+        x: bay.x,
+        y: bay.floorY + 26,
+        "text-anchor": "middle",
+        "font-family": "JetBrains Mono, ui-monospace, monospace",
+        "font-size": 10.5,
+        "font-weight": 600,
+        "letter-spacing": "0.1em",
+        fill: "rgba(255, 255, 255, 0.62)",
+      });
+      lbl.textContent = `${bay.name} · ${stacks[i].length}/${bay.max}`;
+      g.appendChild(lbl);
+
+      baysLayer.appendChild(g);
+    }
+  }
+
+  function renderBoxes() {
+    boxesLayer.innerHTML = "";
+    truckCargoLayer.innerHTML = "";
+    carriedLayer.innerHTML = "";
+
+    for (let b = 0; b < BAYS.length; b++) {
+      const list = stacks[b];
+      for (let s = 0; s < list.length; s++) {
+        const box = list[s];
+        const rect = boxRectFor(b, s);
+        const cls = box.id === hoveredBoxId ? "is-hovered" : "";
+        if (b === 3) {
+          const relX = BAYS[3].x - BOX_W / 2;
+          const relY = BAYS[3].floorY - (s + 1) * BOX_H;
+          truckCargoLayer.appendChild(buildContainerSvg(box, relX, relY, cls));
+        } else {
+          boxesLayer.appendChild(buildContainerSvg(box, rect.x, rect.y, cls));
+        }
+      }
+    }
+
+    const activeBox = (held && held.box) || (job && job.carrying ? job.box : null);
+    if (activeBox) {
+      carriedLayer.appendChild(
+        buildContainerSvg(activeBox, -BOX_W / 2, 10, held ? "is-held" : "")
+      );
+    }
+
+    truckRig.setAttribute("transform", `translate(${truckOffsetX.toFixed(1)}, 0)`);
+    truckRig.setAttribute("opacity", truckOpacity.toFixed(2));
+  }
+
+  function renderCrane() {
+    trolleyEl.setAttribute("transform", `translate(${crane.x.toFixed(1)}, ${BOOM_Y})`);
+    const h = Math.max(24, crane.hoist);
+    cableL.setAttribute("y2", h.toFixed(1));
+    cableR.setAttribute("y2", h.toFixed(1));
+    spreaderEl.setAttribute("transform", `translate(0, ${h.toFixed(1)})`);
+  }
+
+  function updateHud() {
+    if (!hudStatus) return;
+    const total =
+      stacks.reduce((sum, list) => sum + list.length, 0) +
+      (held ? 1 : 0) +
+      (job && job.carrying ? 1 : 0);
+    if (held) {
+      const targetName =
+        targetBayIdx >= 0 ? `DROP -> ${BAYS[targetBayIdx].name}` : "DRAG TO ANY BAY";
+      hudStatus.textContent = `CARRYING ${held.box.label} · ${targetName}`;
+    } else if (truckRun) {
+      hudStatus.textContent = `DISPATCHING TRUCK · ${dispatchedCount} SHIPPED`;
+    } else {
+      hudStatus.textContent = `YARD · ${total} BOXES · ${dispatchedCount} SHIPPED`;
+    }
+    if (autoBtn) {
+      autoBtn.setAttribute("aria-pressed", autoEnabled ? "true" : "false");
+    }
+  }
+
+  function renderAll() {
+    renderBays();
+    renderBoxes();
+    renderCrane();
+    updateHud();
+  }
+
+  function updateResponsiveViewBox() {
+    const mobile = window.innerWidth <= 760;
+    svg.setAttribute("viewBox", mobile ? "510 110 560 790" : "0 0 1440 900");
+  }
+
+  function clientToSvg(clientX, clientY) {
+    const ctm = svg.getScreenCTM();
+    if (!ctm) return { x: 640, y: 400 };
+    const pt = svg.createSVGPoint();
+    pt.x = clientX;
+    pt.y = clientY;
+    const out = pt.matrixTransform(ctm.inverse());
+    return { x: out.x, y: out.y };
+  }
+
+  function findBoxAtPoint(sx, sy) {
+    for (let b = 0; b < BAYS.length; b++) {
+      if (b === 3 && (truckRun || truckOffsetX !== 0)) continue;
+      const list = stacks[b];
+      for (let s = list.length - 1; s >= 0; s--) {
+        const rect = boxRectFor(b, s);
+        if (
+          sx >= rect.x - 8 &&
+          sx <= rect.x + rect.w + 8 &&
+          sy >= rect.y - 6 &&
+          sy <= rect.y + rect.h + 6
+        ) {
+          return { bayIdx: b, stackIdx: s, box: list[s] };
+        }
+      }
+    }
+    return null;
+  }
+
+  function findBayAtPoint(sx, sy) {
+    if (sy < 240 || sy > 890) return -1;
+    let best = -1;
+    let bestDist = 76;
+    for (let i = 0; i < BAYS.length; i++) {
+      if (i === 3 && (truckRun || truckOffsetX !== 0)) continue;
+      const d = Math.abs(sx - BAYS[i].x);
+      if (d < bestDist) {
+        bestDist = d;
+        best = i;
+      }
+    }
+    return best;
+  }
+
+  function setAuto(on) {
+    autoEnabled = Boolean(on) && !reduceMotion;
+    updateHud();
+  }
+
+  function startCraneMove(fromBay, toBay, stackIdx, chainDispatch = false) {
+    if (job || held) return false;
+    if (fromBay < 0 || toBay < 0 || fromBay === toBay) return false;
+    if (!stacks[fromBay] || !stacks[fromBay].length) return false;
+    if (stacks[toBay].length >= BAYS[toBay].max) return false;
+    const idx = typeof stackIdx === "number" ? stackIdx : stacks[fromBay].length - 1;
+    const targetPickY = BAYS[fromBay].floorY - (idx + 1) * BOX_H - BOOM_Y - 12;
+    job = {
+      phase: "seek_src",
+      fromBay,
+      toBay,
+      stackIdx: idx,
+      box: null,
+      carrying: false,
+      pickHoist: Math.max(60, targetPickY),
+      chainDispatch,
+    };
+    return true;
+  }
+
+  function startDispatch() {
+    if (truckRun) return;
+    if (stacks[3].length === 0) {
+      let bestBay = -1;
+      for (let i = 0; i < 3; i++) {
+        if (
+          stacks[i].length > 0 &&
+          (bestBay < 0 || stacks[i].length >= stacks[bestBay].length)
+        ) {
+          bestBay = i;
+        }
+      }
+      if (bestBay >= 0 && !reduceMotion && !job) {
+        startCraneMove(bestBay, 3, stacks[bestBay].length - 1, true);
+        return;
+      }
+      if (bestBay >= 0) {
+        stacks[3].push(stacks[bestBay].pop());
+      } else {
+        stacks[3].push(makeBox());
+      }
+    }
+    dispatchedCount += stacks[3].length;
+    if (reduceMotion) {
+      stacks[3] = [];
+      renderAll();
+      return;
+    }
+    truckRun = { phase: "out", elapsed: 0 };
+    updateHud();
+  }
+
+  function addNewContainer() {
+    if (held) return;
+    const variant = nextSeq % 2 === 0 ? "white" : "red";
+    const fresh = makeBox(variant);
+    const order = window.innerWidth <= 760 ? [1, 2, 3, 0] : [1, 2, 0, 3];
+    const dest = order.find((i) => stacks[i].length < BAYS[i].max);
+    if (dest === undefined) {
+      startDispatch();
+      return;
+    }
+    if (reduceMotion || job) {
+      stacks[dest].push(fresh);
+      renderAll();
+      return;
+    }
+    crane.x = BAYS[dest].x;
+    crane.tx = BAYS[dest].x;
+    crane.hoist = 46;
+    crane.thoist = 46;
+    job = {
+      phase: "lower_dst",
+      fromBay: -1,
+      toBay: dest,
+      box: fresh,
+      carrying: true,
+      chainDispatch: false,
+    };
+    renderAll();
+  }
+
+  function isInteractiveTarget(el) {
+    if (!el || !el.closest) return false;
+    return Boolean(
+      el.closest(
+        "a, button, input, select, summary, label, .term, .project-card, .panel, .bento-card, .hero-photo-ring, .segmented, nav, dialog, .lg-hud"
+      )
+    );
+  }
+
+  window.addEventListener("pointerdown", (e) => {
+    if (document.body.dataset.p !== "log") return;
+    if (e.button && e.button !== 0) return;
+    if (isInteractiveTarget(e.target)) return;
+
+    const pt = clientToSvg(e.clientX, e.clientY);
+    const hit = findBoxAtPoint(pt.x, pt.y);
+
+    if (hit) {
+      e.preventDefault();
+      setAuto(false);
+      if (job) {
+        if (job.carrying && job.box) {
+          const backBay = job.fromBay >= 0 ? job.fromBay : job.toBay;
+          if (stacks[backBay].length < BAYS[backBay].max) stacks[backBay].push(job.box);
+        }
+        job = null;
+      }
+
+      const [picked] = stacks[hit.bayIdx].splice(hit.stackIdx, 1);
+      held = {
+        box: picked,
+        fromBay: hit.bayIdx,
+        startX: pt.x,
+        startY: pt.y,
+        curX: pt.x,
+        curY: pt.y,
+        moved: false,
+        pointerId: e.pointerId,
+      };
+      targetBayIdx = hit.bayIdx;
+      crane.tx = Math.max(120, Math.min(1090, pt.x));
+      crane.thoist = Math.max(46, Math.min(590, pt.y - BOOM_Y - 34));
+      document.body.classList.add("lg-dragging-cursor");
+      renderAll();
+      return;
+    }
+
+    const clickedBay = findBayAtPoint(pt.x, pt.y);
+    if (clickedBay >= 0 && stacks[clickedBay].length < BAYS[clickedBay].max && !job && !truckRun) {
+      setAuto(false);
+      let src = -1;
+      let minDist = Infinity;
+      for (let i = 0; i < BAYS.length; i++) {
+        if (i === clickedBay || stacks[i].length === 0) continue;
+        if (i === 3 && truckOffsetX !== 0) continue;
+        const d = Math.abs(BAYS[i].x - BAYS[clickedBay].x);
+        if (d < minDist) {
+          minDist = d;
+          src = i;
+        }
+      }
+      if (src >= 0) {
+        if (reduceMotion) {
+          stacks[clickedBay].push(stacks[src].pop());
+          renderAll();
+        } else {
+          startCraneMove(src, clickedBay);
+        }
+      }
+    }
+  });
+
+  window.addEventListener("pointermove", (e) => {
+    if (document.body.dataset.p !== "log") {
+      if (hoveredBoxId !== null || hoveredBayIdx !== -1) {
+        hoveredBoxId = null;
+        hoveredBayIdx = -1;
+        document.body.classList.remove("lg-grab-cursor");
+      }
+      return;
+    }
+
+    const pt = clientToSvg(e.clientX, e.clientY);
+
+    if (held) {
+      held.curX = pt.x;
+      held.curY = pt.y;
+      if (!held.moved && Math.hypot(pt.x - held.startX, pt.y - held.startY) > 6) {
+        held.moved = true;
+      }
+      crane.x = Math.max(120, Math.min(1090, pt.x));
+      crane.tx = crane.x;
+      crane.hoist = Math.max(46, Math.min(590, pt.y - BOOM_Y - 34));
+      crane.thoist = crane.hoist;
+
+      const candidate = findBayAtPoint(pt.x, pt.y);
+      targetBayIdx =
+        candidate >= 0 && stacks[candidate].length < BAYS[candidate].max ? candidate : -1;
+      renderAll();
+      return;
+    }
+
+    if (isInteractiveTarget(e.target)) {
+      if (hoveredBoxId !== null || hoveredBayIdx !== -1) {
+        hoveredBoxId = null;
+        hoveredBayIdx = -1;
+        document.body.classList.remove("lg-grab-cursor");
+        renderBays();
+        renderBoxes();
+      }
+      return;
+    }
+
+    const hit = findBoxAtPoint(pt.x, pt.y);
+    const overBay = hit ? hit.bayIdx : findBayAtPoint(pt.x, pt.y);
+    const nextBoxId = hit ? hit.box.id : null;
+    if (nextBoxId !== hoveredBoxId || overBay !== hoveredBayIdx) {
+      hoveredBoxId = nextBoxId;
+      hoveredBayIdx = overBay;
+      document.body.classList.toggle("lg-grab-cursor", Boolean(hit));
+      renderBays();
+      renderBoxes();
+    }
+  });
+
+  function finishHold() {
+    if (!held) return;
+    document.body.classList.remove("lg-dragging-cursor");
+    const released = held;
+    held = null;
+
+    if (!released.moved) {
+      let nextBay = -1;
+      for (let step = 1; step <= BAYS.length; step++) {
+        const idx = (released.fromBay + step) % BAYS.length;
+        if (idx === 3 && (truckRun || truckOffsetX !== 0)) continue;
+        if (stacks[idx].length < BAYS[idx].max) {
+          nextBay = idx;
+          break;
+        }
+      }
+      if (nextBay >= 0 && nextBay !== released.fromBay && !reduceMotion) {
+        stacks[released.fromBay].push(released.box);
+        targetBayIdx = -1;
+        startCraneMove(released.fromBay, nextBay);
+        renderAll();
+        return;
+      }
+      const fallback = nextBay >= 0 ? nextBay : released.fromBay;
+      stacks[fallback].push(released.box);
+      targetBayIdx = -1;
+      crane.thoist = 115;
+      renderAll();
+      return;
+    }
+
+    const dest =
+      targetBayIdx >= 0 && stacks[targetBayIdx].length < BAYS[targetBayIdx].max
+        ? targetBayIdx
+        : released.fromBay;
+    stacks[dest].push(released.box);
+    targetBayIdx = -1;
+    crane.tx = BAYS[dest].x;
+    crane.thoist = 115;
+    renderAll();
+  }
+
+  window.addEventListener("pointerup", finishHold);
+  window.addEventListener("pointercancel", finishHold);
+
+  if (addBtn) {
+    addBtn.addEventListener("click", () => {
+      setAuto(false);
+      addNewContainer();
+    });
+  }
+  if (dispatchBtn) {
+    dispatchBtn.addEventListener("click", () => {
+      setAuto(false);
+      startDispatch();
+    });
+  }
+  if (autoBtn) {
+    autoBtn.addEventListener("click", () => {
+      setAuto(!autoEnabled);
+      idleTimer = 0.25;
+    });
+  }
+  if (resetBtn) {
+    resetBtn.addEventListener("click", () => {
+      setAuto(true);
+      seedYard();
+    });
+  }
+
+  if (hudEl) {
+    hudEl.addEventListener("pointerdown", (e) => e.stopPropagation());
+  }
+
+  window.addEventListener("resize", updateResponsiveViewBox);
+  updateResponsiveViewBox();
+  seedYard();
+
+  function tick(ts) {
+    const dt = Math.min(0.05, (ts - lastTs) / 1000);
+    lastTs = ts;
+
+    if (document.body.dataset.p === "log") {
+      if (!held) {
+        const speedX = 430 * dt;
+        const dx = crane.tx - crane.x;
+        crane.x = Math.abs(dx) <= speedX ? crane.tx : crane.x + Math.sign(dx) * speedX;
+
+        const speedY = 390 * dt;
+        const dy = crane.thoist - crane.hoist;
+        crane.hoist = Math.abs(dy) <= speedY ? crane.thoist : crane.hoist + Math.sign(dy) * speedY;
+        renderCrane();
+      }
+
+      if (job && !held) {
+        if (job.phase === "seek_src") {
+          crane.tx = BAYS[job.fromBay].x;
+          crane.thoist = 110;
+          if (Math.abs(crane.x - crane.tx) < 2 && Math.abs(crane.hoist - 110) < 3) {
+            job.phase = "lower_src";
+          }
+        } else if (job.phase === "lower_src") {
+          crane.thoist = job.pickHoist;
+          if (Math.abs(crane.hoist - crane.thoist) < 3) {
+            if (stacks[job.fromBay].length > 0) {
+              job.box = stacks[job.fromBay].pop();
+              job.carrying = true;
+              renderBoxes();
+              renderBays();
+            }
+            job.phase = "lift_src";
+          }
+        } else if (job.phase === "lift_src") {
+          crane.thoist = 105;
+          if (Math.abs(crane.hoist - 105) < 3) {
+            job.phase = "move_dst";
+          }
+        } else if (job.phase === "move_dst") {
+          crane.tx = BAYS[job.toBay].x;
+          if (Math.abs(crane.x - crane.tx) < 2) {
+            job.phase = "lower_dst";
+          }
+        } else if (job.phase === "lower_dst") {
+          const targetHoist = Math.max(
+            70,
+            BAYS[job.toBay].floorY - (stacks[job.toBay].length + 1) * BOX_H - BOOM_Y - 10
+          );
+          crane.tx = BAYS[job.toBay].x;
+          crane.thoist = targetHoist;
+          if (Math.abs(crane.hoist - targetHoist) < 3) {
+            if (job.box) {
+              stacks[job.toBay].push(job.box);
+            }
+            const shouldDispatch = job.chainDispatch;
+            job.carrying = false;
+            job.box = null;
+            job.phase = "clear_up";
+            renderAll();
+            if (shouldDispatch) {
+              startDispatch();
+            }
+          }
+        } else if (job.phase === "clear_up") {
+          crane.thoist = 115;
+          if (Math.abs(crane.hoist - 115) < 3) {
+            job = null;
+            idleTimer = 1.4;
+          }
+        }
+      }
+
+      if (truckRun) {
+        truckRun.elapsed += dt;
+        if (truckRun.phase === "out") {
+          const p = Math.min(1, truckRun.elapsed / 1.25);
+          const ease = p * p;
+          truckOffsetX = 480 * ease;
+          truckOpacity = 1 - p;
+          if (p >= 1) {
+            stacks[3] = [];
+            truckRun.phase = "return";
+            truckRun.elapsed = 0;
+            truckOffsetX = -220;
+            renderAll();
+          } else {
+            truckRig.setAttribute("transform", `translate(${truckOffsetX.toFixed(1)}, 0)`);
+            truckRig.setAttribute("opacity", truckOpacity.toFixed(2));
+          }
+        } else if (truckRun.phase === "return") {
+          const p = Math.min(1, truckRun.elapsed / 0.95);
+          const ease = 1 - Math.pow(1 - p, 3);
+          truckOffsetX = -220 * (1 - ease);
+          truckOpacity = Math.min(1, p * 1.4);
+          truckRig.setAttribute("transform", `translate(${truckOffsetX.toFixed(1)}, 0)`);
+          truckRig.setAttribute("opacity", truckOpacity.toFixed(2));
+          if (p >= 1) {
+            truckOffsetX = 0;
+            truckOpacity = 1;
+            truckRun = null;
+            renderAll();
+          }
+        }
+      }
+
+      if (autoEnabled && !job && !held && !truckRun) {
+        idleTimer -= dt;
+        if (idleTimer <= 0) {
+          if (stacks[3].length >= 2) {
+            startDispatch();
+            idleTimer = 2.6;
+          } else {
+            const pairs = [
+              [1, 3],
+              [2, 1],
+              [0, 2],
+              [2, 3],
+              [1, 2],
+            ];
+            let movedOne = false;
+            for (const [f, t] of pairs) {
+              if (stacks[f].length > 1 && stacks[t].length < BAYS[t].max) {
+                movedOne = startCraneMove(f, t);
+                if (movedOne) break;
+              }
+            }
+            if (!movedOne) {
+              const anySrc = stacks.findIndex((s, i) => i < 3 && s.length > 0);
+              if (anySrc >= 0 && stacks[3].length < BAYS[3].max) {
+                startCraneMove(anySrc, 3);
+              } else {
+                addNewContainer();
+              }
+            }
+            idleTimer = 2.2;
+          }
+        }
+      }
+    }
+
+    requestAnimationFrame(tick);
+  }
+
+  requestAnimationFrame(tick);
 })();
