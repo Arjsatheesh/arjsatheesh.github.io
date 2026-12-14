@@ -416,6 +416,8 @@ function build(persona) {
     else if (key === "experience") renderExperienceSection(mainEl);
     else renderBentoSection(mainEl, key);
   });
+
+  if (typeof runTerm === "function") runTerm();
 }
 
 document.querySelectorAll("#seg button, #seg-mobile button").forEach((btn) => {
@@ -575,32 +577,69 @@ document.querySelectorAll(".stats-grid .stat-number-stack").forEach((stack) => {
   io.observe(stack);
 });
 
-// Live Help-Desk Terminal
-const TL = [
-  ["$ open ticket #1042", "w"],
-  ['"Workstation cannot reach internal WMS"', ""],
-  ["$ ipconfig", ""],
-  ["IPv4 Address . . . . : 169.254.12.8", "w"],
-  ["Status: APIPA fallback — no DHCP lease", ""],
-  ["$ ipconfig /release && ipconfig /renew", ""],
-  ["IPv4 Address . . . . : 192.168.1.42", "ok"],
-  ["$ ping 8.8.8.8  →  4/4 packets (14 ms)", "ok"],
-  ["$ nslookup portal.dtdc.local  →  resolved", "ok"],
-  ["✔ Ticket #1042 closed: Switch port & DHCP restored", "ok"],
-];
+// Live Operations Terminal (switches script per IT / Logistics / All theme)
+const TERM_SCRIPTS = {
+  tech: {
+    title: "help-desk-triage.sh",
+    lines: [
+      ["$ open ticket #1042", "w"],
+      ['"Workstation cannot reach internal WMS"', ""],
+      ["$ ipconfig", ""],
+      ["IPv4 Address . . . . : 169.254.12.8", "w"],
+      ["Status: APIPA fallback — no DHCP lease", ""],
+      ["$ ipconfig /release && ipconfig /renew", ""],
+      ["IPv4 Address . . . . : 192.168.1.42", "ok"],
+      ["$ ping 8.8.8.8  →  4/4 packets (14 ms)", "ok"],
+      ["$ nslookup portal.dtdc.local  →  resolved", "ok"],
+      ["✔ Ticket #1042 closed: Switch port & DHCP restored", "ok"],
+    ],
+  },
+  log: {
+    title: "dispatch-manifest-sync.sh",
+    lines: [
+      ["$ manifest --branch DTDC-OPS --shift AM", "w"],
+      ['"Inbound & outbound bay sync initialized"', ""],
+      ["$ audit-stock --reconcile", ""],
+      ["Scanned units: 418 · Shortages: 0", "ok"],
+      ["$ wms-label --check-printers", ""],
+      ["Thermal Zebra & laser queues: ONLINE", "ok"],
+      ["$ route-dispatch --hub SHJ-DXB --cutoff 18:00", "w"],
+      ["SLA exceptions resolved: 3/3 rerouted", "ok"],
+      ["$ export-excel --pivot daily-reconciliation.xlsx", ""],
+      ["✔ Dispatch closed: 99.6% scan accuracy verified", "ok"],
+    ],
+  },
+  all: {
+    title: "ops-and-stack.sh",
+    lines: [
+      ["$ status --portfolio --region UAE", "w"],
+      ["Role: IT Support · Logistics Ops · Full-Stack", ""],
+      ["$ check-branch --network --wms", ""],
+      ["LAN / DHCP / Label Printers: HEALTHY", "ok"],
+      ["$ check-deployments --production", ""],
+      ["roadguard-pro.vercel.app  →  HTTP 200", "ok"],
+      ["arjsatheesh.github.io/reelmood  →  HTTP 200", "ok"],
+      ["✔ Available immediately in Sharjah & Dubai, UAE", "ok"],
+    ],
+  },
+};
 
 const termEl = document.getElementById("term");
+const termTitleEl = document.getElementById("term-title");
 function runTerm() {
+  const active = TERM_SCRIPTS[cur] || TERM_SCRIPTS.tech;
+  if (termTitleEl) termTitleEl.textContent = active.title;
+  const lines = active.lines;
   const id = ++termRunId;
   termEl.textContent = "";
   let i = 0;
   function nextLine() {
     if (id !== termRunId) return;
-    if (i >= TL.length) {
+    if (i >= lines.length) {
       if (!RM) setTimeout(() => id === termRunId && runTerm(), 5200);
       return;
     }
-    const [text, cls] = TL[i++];
+    const [text, cls] = lines[i++];
     const span = document.createElement("span");
     if (cls) span.className = cls;
     termEl.appendChild(span);
@@ -628,7 +667,6 @@ function runTerm() {
 document.getElementById("term-replay").addEventListener("click", () => {
   runTerm();
 });
-runTerm();
 
 build(REV[location.hash.slice(1)] || "tech");
 
@@ -650,13 +688,29 @@ build(REV[location.hash.slice(1)] || "tech");
   const ctx = canvas.getContext("2d");
   if (!ctx) return;
 
-  const PALETTE = [
-    [91, 108, 255],   // Antigravity electric indigo
-    [138, 180, 248],  // Luminous sky blue
-    [255, 166, 32],   // Warm amber gold
-    [237, 109, 101],  // Soft coral
-    [255, 255, 255],  // Starlight white
-  ];
+  const PALETTES = {
+    tech: [
+      [91, 108, 255],   // Antigravity electric indigo
+      [138, 180, 248],  // Luminous sky blue
+      [255, 166, 32],   // Warm amber gold
+      [237, 109, 101],  // Soft coral
+      [255, 255, 255],  // Starlight white
+    ],
+    log: [
+      [16, 185, 129],   // Freight emerald
+      [56, 189, 248],   // Dispatch cyan
+      [110, 231, 183],  // Mint telemetry
+      [245, 158, 11],   // Cargo safety amber
+      [255, 255, 255],  // Crisp white
+    ],
+    all: [
+      [244, 235, 151],  // Warm cream gold
+      [255, 166, 32],   // Amber
+      [16, 185, 129],   // Emerald
+      [138, 180, 248],  // Sky
+      [255, 255, 255],  // White
+    ],
+  };
 
   let W = window.innerWidth;
   let H = window.innerHeight;
@@ -666,7 +720,6 @@ build(REV[location.hash.slice(1)] || "tech");
   function initParticles() {
     const count = Math.min(130, Math.max(70, Math.round((W * H) / 11500)));
     particles = Array.from({ length: count }, (_, i) => {
-      const col = PALETTE[i % PALETTE.length];
       return {
         x: Math.random() * W,
         y: Math.random() * H,
@@ -675,7 +728,7 @@ build(REV[location.hash.slice(1)] || "tech");
         angle: Math.random() * Math.PI * 2,
         len: 2.8 + Math.random() * 4.4,
         baseAlpha: 0.16 + Math.random() * 0.34,
-        col,
+        ci: i % 5,
       };
     });
   }
@@ -775,7 +828,8 @@ build(REV[location.hash.slice(1)] || "tech");
         p.angle = Math.atan2(p.vy, p.vx);
       }
 
-      const [r, g, b] = p.col;
+      const palette = PALETTES[document.body.dataset.p] || PALETTES.tech;
+      const [r, g, b] = palette[p.ci];
       const alpha = Math.min(0.92, p.baseAlpha + highlight * 0.56);
       const drawLen = p.len + highlight * 4.5;
 
