@@ -1418,7 +1418,14 @@ build(REV[location.hash.slice(1)] || "tech");
   const addBtn = document.getElementById("lg-add-btn");
   const dispatchBtn = document.getElementById("lg-dispatch-btn");
   const autoBtn = document.getElementById("lg-auto-btn");
+  const soundBtn = document.getElementById("lg-sound-btn");
   const resetBtn = document.getElementById("lg-reset-btn");
+  const hudSlaEl = document.getElementById("lg-hud-sla");
+  const manifestEl = document.getElementById("lg-manifest");
+  const manifestCodeEl = document.getElementById("lg-manifest-code");
+  const manifestPrioEl = document.getElementById("lg-manifest-prio");
+  const manifestRouteEl = document.getElementById("lg-manifest-route");
+  const manifestCargoEl = document.getElementById("lg-manifest-cargo");
 
   if (!svg || !scene || !baysLayer || !boxesLayer || !truckRig || !trolleyEl || !spreaderEl) {
     return;
@@ -1429,6 +1436,14 @@ build(REV[location.hash.slice(1)] || "tech");
   const BOX_H = 48;
   const BOOM_Y = 206;
   const CODES = ["DXB", "SHJ", "AUH", "JEB", "OPS", "LOG", "UAE", "GCC"];
+  const ROUTES = [
+    ["Sharjah Hub", "Jebel Ali Port"],
+    ["DXB Air Cargo", "Sharjah SAIF"],
+    ["Jebel Ali T2", "Abu Dhabi KIZAD"],
+    ["Al Quoz Depot", "Fujairah Port"],
+    ["Mussafah Hub", "Dubai South"],
+  ];
+  const CARGOS = ["IT Hardware", "Express Parcels", "WMS Inventory", "Spare Parts", "Electronics"];
 
   const reduceMotion =
     window.matchMedia && window.matchMedia("(prefers-reduced-motion: reduce)").matches;
@@ -1443,7 +1458,11 @@ build(REV[location.hash.slice(1)] || "tech");
   let nextSeq = 10;
   let stacks = [[], [], [], []];
   let dispatchedCount = 0;
+  let slaScore = 99.4;
   let autoEnabled = !reduceMotion;
+  let soundEnabled = false;
+  let audioCtx = null;
+  let kbBayIdx = 1;
   let truckOffsetX = 0;
   let truckOpacity = 1;
 
@@ -1457,6 +1476,73 @@ build(REV[location.hash.slice(1)] || "tech");
   let idleTimer = 0;
   let lastTs = performance.now();
 
+  function playYardTone(kind) {
+    if (!soundEnabled || reduceMotion) return;
+    const AudioCtor = window.AudioContext || window.webkitAudioContext;
+    if (!AudioCtor) return;
+    try {
+      if (!audioCtx) audioCtx = new AudioCtor();
+      if (audioCtx.state === "suspended") audioCtx.resume();
+      const now = audioCtx.currentTime;
+      const osc = audioCtx.createOscillator();
+      const gain = audioCtx.createGain();
+      osc.connect(gain);
+      gain.connect(audioCtx.destination);
+      if (kind === "grab") {
+        osc.type = "triangle";
+        osc.frequency.setValueAtTime(190, now);
+        osc.frequency.exponentialRampToValueAtTime(280, now + 0.045);
+        gain.gain.setValueAtTime(0.06, now);
+        gain.gain.exponentialRampToValueAtTime(0.001, now + 0.055);
+        osc.start(now);
+        osc.stop(now + 0.06);
+      } else if (kind === "drop") {
+        osc.type = "sine";
+        osc.frequency.setValueAtTime(135, now);
+        osc.frequency.exponentialRampToValueAtTime(68, now + 0.07);
+        gain.gain.setValueAtTime(0.08, now);
+        gain.gain.exponentialRampToValueAtTime(0.001, now + 0.08);
+        osc.start(now);
+        osc.stop(now + 0.085);
+      } else if (kind === "dispatch") {
+        osc.type = "sawtooth";
+        osc.frequency.setValueAtTime(120, now);
+        osc.frequency.exponentialRampToValueAtTime(84, now + 0.16);
+        gain.gain.setValueAtTime(0.04, now);
+        gain.gain.exponentialRampToValueAtTime(0.001, now + 0.18);
+        osc.start(now);
+        osc.stop(now + 0.19);
+      }
+    } catch {}
+  }
+
+  function showManifest(box, clientX, clientY) {
+    if (!manifestEl || !box || document.body.dataset.p !== "log") {
+      if (manifestEl) manifestEl.hidden = true;
+      return;
+    }
+    if (manifestCodeEl) manifestCodeEl.textContent = box.label;
+    if (manifestPrioEl) {
+      manifestPrioEl.textContent = box.variant === "red" ? "EXPRESS" : "STANDARD";
+      manifestPrioEl.classList.toggle("is-std", box.variant !== "red");
+    }
+    if (manifestRouteEl) manifestRouteEl.textContent = `${box.origin} → ${box.dest}`;
+    if (manifestCargoEl) manifestCargoEl.textContent = `${box.cargo} · ${box.weight} · Twistlock OK`;
+    manifestEl.hidden = false;
+    const x = Math.min(window.innerWidth - 268, Math.max(12, clientX + 16));
+    const y = Math.min(window.innerHeight - 110, Math.max(78, clientY - 82));
+    manifestEl.style.left = `${x}px`;
+    manifestEl.style.top = `${y}px`;
+  }
+
+  function hideManifest() {
+    if (manifestEl) manifestEl.hidden = true;
+  }
+
+  function adjustSla(delta) {
+    slaScore = Math.max(94.0, Math.min(100.0, Number((slaScore + delta).toFixed(1))));
+  }
+
   function mkSvg(tag, attrs = {}) {
     const el = document.createElementNS(SVG_NS, tag);
     for (const [k, v] of Object.entries(attrs)) {
@@ -1469,16 +1555,24 @@ build(REV[location.hash.slice(1)] || "tech");
     const id = nextSeq++;
     const num = String(codeNum ?? id).padStart(2, "0");
     const prefix = CODES[id % CODES.length];
+    const [origin, dest] = ROUTES[id % ROUTES.length];
+    const cargo = CARGOS[id % CARGOS.length];
+    const weight = (12.4 + ((id * 2.7) % 11)).toFixed(1) + "t";
     return {
       id,
       variant: variant || (id % 2 === 0 ? "red" : "white"),
       label: `${prefix}-${num}`,
+      origin,
+      dest,
+      cargo,
+      weight,
     };
   }
 
   function seedYard() {
     nextSeq = 1;
     dispatchedCount = 0;
+    slaScore = 99.4;
     truckOffsetX = 0;
     truckOpacity = 1;
     truckRun = null;
@@ -1687,6 +1781,13 @@ build(REV[location.hash.slice(1)] || "tech");
     if (autoBtn) {
       autoBtn.setAttribute("aria-pressed", autoEnabled ? "true" : "false");
     }
+    if (soundBtn) {
+      soundBtn.setAttribute("aria-pressed", soundEnabled ? "true" : "false");
+      soundBtn.textContent = soundEnabled ? "Sound: On" : "Sound: Off";
+    }
+    if (hudSlaEl) {
+      hudSlaEl.textContent = `SLA ${slaScore.toFixed(1)}%`;
+    }
   }
 
   function renderAll() {
@@ -1793,6 +1894,8 @@ build(REV[location.hash.slice(1)] || "tech");
       }
     }
     dispatchedCount += stacks[3].length;
+    adjustSla(0.2);
+    playYardTone("dispatch");
     if (reduceMotion) {
       stacks[3] = [];
       renderAll();
@@ -1875,6 +1978,8 @@ build(REV[location.hash.slice(1)] || "tech");
       crane.tx = Math.max(120, Math.min(1090, pt.x));
       crane.thoist = Math.max(46, Math.min(590, pt.y - BOOM_Y - 34));
       document.body.classList.add("lg-dragging-cursor");
+      playYardTone("grab");
+      showManifest(picked, e.clientX, e.clientY);
       renderAll();
       return;
     }
@@ -1910,6 +2015,7 @@ build(REV[location.hash.slice(1)] || "tech");
         hoveredBoxId = null;
         hoveredBayIdx = -1;
         document.body.classList.remove("lg-grab-cursor");
+        hideManifest();
       }
       return;
     }
@@ -1930,6 +2036,7 @@ build(REV[location.hash.slice(1)] || "tech");
       const candidate = findBayAtPoint(pt.x, pt.y);
       targetBayIdx =
         candidate >= 0 && stacks[candidate].length < BAYS[candidate].max ? candidate : -1;
+      showManifest(held.box, e.clientX, e.clientY);
       renderAll();
       return;
     }
@@ -1939,6 +2046,7 @@ build(REV[location.hash.slice(1)] || "tech");
         hoveredBoxId = null;
         hoveredBayIdx = -1;
         document.body.classList.remove("lg-grab-cursor");
+        hideManifest();
         renderBays();
         renderBoxes();
       }
@@ -1948,6 +2056,8 @@ build(REV[location.hash.slice(1)] || "tech");
     const hit = findBoxAtPoint(pt.x, pt.y);
     const overBay = hit ? hit.bayIdx : findBayAtPoint(pt.x, pt.y);
     const nextBoxId = hit ? hit.box.id : null;
+    if (hit) showManifest(hit.box, e.clientX, e.clientY);
+    else hideManifest();
     if (nextBoxId !== hoveredBoxId || overBay !== hoveredBayIdx) {
       hoveredBoxId = nextBoxId;
       hoveredBayIdx = overBay;
@@ -1960,6 +2070,7 @@ build(REV[location.hash.slice(1)] || "tech");
   function finishHold() {
     if (!held) return;
     document.body.classList.remove("lg-dragging-cursor");
+    hideManifest();
     const released = held;
     held = null;
 
@@ -1993,6 +2104,8 @@ build(REV[location.hash.slice(1)] || "tech");
         ? targetBayIdx
         : released.fromBay;
     stacks[dest].push(released.box);
+    if (dest !== released.fromBay) adjustSla(0.1);
+    playYardTone("drop");
     targetBayIdx = -1;
     crane.tx = BAYS[dest].x;
     crane.thoist = 115;
@@ -2020,12 +2133,68 @@ build(REV[location.hash.slice(1)] || "tech");
       idleTimer = 0.25;
     });
   }
+  if (soundBtn) {
+    soundBtn.addEventListener("click", () => {
+      soundEnabled = !soundEnabled;
+      if (soundEnabled) playYardTone("grab");
+      updateHud();
+    });
+  }
   if (resetBtn) {
     resetBtn.addEventListener("click", () => {
       setAuto(true);
       seedYard();
     });
   }
+
+  window.addEventListener("keydown", (e) => {
+    if (document.body.dataset.p !== "log") return;
+    const ae = document.activeElement;
+    if (ae && ae.closest && ae.closest("input, textarea, select, dialog")) return;
+    if (document.getElementById("dlg") && document.getElementById("dlg").open) return;
+
+    if (e.key === "ArrowLeft" || e.key === "ArrowRight") {
+      e.preventDefault();
+      setAuto(false);
+      const dir = e.key === "ArrowRight" ? 1 : -1;
+      kbBayIdx = (kbBayIdx + dir + BAYS.length) % BAYS.length;
+      crane.tx = BAYS[kbBayIdx].x;
+      hoveredBayIdx = kbBayIdx;
+      targetBayIdx = held && stacks[kbBayIdx].length < BAYS[kbBayIdx].max ? kbBayIdx : -1;
+      renderAll();
+    } else if (e.key === "Enter" && (!ae || ae === document.body || (hudEl && hudEl.contains(ae)))) {
+      if (ae && ae.tagName === "BUTTON") return; // Let native focused HUD button click normally
+      e.preventDefault();
+      setAuto(false);
+      if (held) {
+        if (stacks[kbBayIdx].length < BAYS[kbBayIdx].max) targetBayIdx = kbBayIdx;
+        held.moved = true;
+        finishHold();
+      } else if (stacks[kbBayIdx].length > 0 && !(kbBayIdx === 3 && truckOffsetX !== 0)) {
+        const picked = stacks[kbBayIdx].pop();
+        held = {
+          box: picked,
+          fromBay: kbBayIdx,
+          startX: BAYS[kbBayIdx].x,
+          startY: 500,
+          curX: BAYS[kbBayIdx].x,
+          curY: 500,
+          moved: true,
+        };
+        targetBayIdx = kbBayIdx;
+        crane.tx = BAYS[kbBayIdx].x;
+        crane.thoist = 110;
+        playYardTone("grab");
+        renderAll();
+      }
+    } else if ((e.key === "b" || e.key === "B") && !e.ctrlKey && !e.metaKey) {
+      setAuto(false);
+      addNewContainer();
+    } else if ((e.key === "d" || e.key === "D") && !e.ctrlKey && !e.metaKey) {
+      setAuto(false);
+      startDispatch();
+    }
+  });
 
   if (hudEl) {
     hudEl.addEventListener("pointerdown", (e) => e.stopPropagation());

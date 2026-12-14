@@ -20,7 +20,7 @@
   <link rel="preconnect" href="https://fonts.googleapis.com">
   <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
   <link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Alex+Brush&family=Sacramento&family=Inter:wght@400;500;600&family=JetBrains+Mono:wght@400;500;600&display=swap">
-  <link rel="stylesheet" href="styles.css?v=20261214g">
+  <link rel="stylesheet" href="styles.css?v=20261214h">
 </head>
 <body data-p="tech">
   <div class="ambient-layer" aria-hidden="true">
@@ -527,12 +527,23 @@
     </footer>
   </div>
 
-  <div class="lg-hud" id="lg-hud" role="region" aria-label="Interactive Container Yard Controls">
+  <div class="lg-manifest" id="lg-manifest" role="status" aria-live="polite" hidden>
+    <div class="lg-manifest-head">
+      <span class="lg-manifest-code" id="lg-manifest-code">SHJ-01</span>
+      <span class="lg-manifest-prio" id="lg-manifest-prio">EXPRESS</span>
+    </div>
+    <div class="lg-manifest-route" id="lg-manifest-route">Sharjah Hub → Jebel Ali Port</div>
+    <div class="lg-manifest-meta" id="lg-manifest-cargo">Electronics · 18.4t · Twistlock OK</div>
+  </div>
+
+  <div class="lg-hud" id="lg-hud" role="region" aria-label="Interactive Container Yard Controls" title="Keys: Left/Right select bay, Enter grab or drop, B add box, D dispatch">
     <span class="lg-hud-dot" aria-hidden="true"></span>
-    <span class="lg-hud-status" id="lg-hud-status">YARD · 6 BOXES · DRAG TO STACK</span>
+    <span class="lg-hud-status" id="lg-hud-status">YARD · 7 BOXES · 0 SHIPPED</span>
+    <span class="lg-hud-sla" id="lg-hud-sla">SLA 99.4%</span>
     <button class="lg-hud-btn is-primary" type="button" id="lg-add-btn">+ Box</button>
     <button class="lg-hud-btn" type="button" id="lg-dispatch-btn">Dispatch</button>
     <button class="lg-hud-btn" type="button" id="lg-auto-btn" aria-pressed="true">Auto</button>
+    <button class="lg-hud-btn" type="button" id="lg-sound-btn" aria-pressed="false" title="Toggle crane audio">Sound: Off</button>
     <button class="lg-hud-btn" type="button" id="lg-reset-btn">Reset</button>
   </div>
 
@@ -545,7 +556,7 @@
     <div class="mb" id="db"></div>
   </dialog>
 
-  <script src="assets.js?v=20261214g"></script>
-  <script src="app.js?v=20261214g"></script>
+  <script src="assets.js?v=20261214h"></script>
+  <script src="app.js?v=20261214h"></script>
 </body>
 </html>
