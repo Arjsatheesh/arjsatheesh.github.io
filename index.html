@@ -20,7 +20,7 @@
   <link rel="preconnect" href="https://fonts.googleapis.com">
   <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
   <link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Alex+Brush&family=Sacramento&family=Inter:wght@400;500;600&family=JetBrains+Mono:wght@400;500;600&display=swap">
-  <link rel="stylesheet" href="styles.css?v=20261214f">
+  <link rel="stylesheet" href="styles.css?v=20261214g">
 </head>
 <body data-p="tech">
   <div class="ambient-layer" aria-hidden="true">
@@ -285,7 +285,7 @@
               <img class="hero-photo" data-me alt="Arjun Satheesh portrait" width="196" height="196">
             </div>
           </div>
-          <aside class="term" aria-label="Interactive help-desk troubleshooting demo">
+          <aside class="term" id="term-shell" aria-label="Interactive terminal troubleshooting and portfolio shell">
             <div class="term-bar">
               <div class="term-dots">
                 <i></i><i></i><i></i>
@@ -293,7 +293,21 @@
               </div>
               <button class="term-replay" id="term-replay" type="button">Replay</button>
             </div>
-            <pre id="term" aria-live="off"></pre>
+            <div class="term-body" id="term-body">
+              <pre id="term" aria-live="off"></pre>
+              <form class="term-input-row" id="term-form" autocomplete="off">
+                <span class="term-prompt" aria-hidden="true">$</span>
+                <input
+                  class="term-input"
+                  id="term-input"
+                  type="text"
+                  placeholder="type 'help', 'skills', 'dispatch', 'qr'..."
+                  aria-label="Run portfolio terminal command"
+                  spellcheck="false"
+                  autocomplete="off"
+                >
+              </form>
+            </div>
           </aside>
         </div>
       </div>
@@ -531,7 +545,7 @@
     <div class="mb" id="db"></div>
   </dialog>
 
-  <script src="assets.js?v=20261214f"></script>
-  <script src="app.js?v=20261214f"></script>
+  <script src="assets.js?v=20261214g"></script>
+  <script src="app.js?v=20261214g"></script>
 </body>
 </html>

@@ -401,7 +401,7 @@ function renderBentoSection(sec, key) {
   sec.appendChild(wrap);
 }
 
-function build(persona) {
+function build(persona, opts = {}) {
   cur = HERO_COPY[persona] ? persona : "tech";
   document.body.dataset.p = cur;
   document.getElementById("hero-role").textContent = HERO_COPY[cur].role;
@@ -417,7 +417,7 @@ function build(persona) {
     else renderBentoSection(mainEl, key);
   });
 
-  if (typeof runTerm === "function") runTerm();
+  if (typeof runTerm === "function" && !opts.keepTerm) runTerm();
 }
 
 document.querySelectorAll("#seg button, #seg-mobile button").forEach((btn) => {
@@ -479,30 +479,386 @@ function showModal(title, html, withAvatar = false) {
   if (!dlg.open) dlg.showModal();
 }
 
-window.openProfile = function openProfile() {
+/* ---------- SPEC-EXACT OFFLINE QR CODE SVG GENERATOR (ISO 18004 V3-M / V4-L) ---------- */
+function buildQrSvg(text) {
+  const bytes = new TextEncoder().encode(text);
+  // Pick Version 3-M (cap 42B, 29x29) or Version 4-L (cap 78B, 33x33)
+  const spec =
+    bytes.length <= 42
+      ? { ver: 3, size: 29, totalCw: 70, dataCw: 44, ecCw: 26, ecBits: 0b00, align: [6, 22] }
+      : { ver: 4, size: 33, totalCw: 100, dataCw: 80, ecCw: 20, ecBits: 0b01, align: [6, 26] };
+
+  // Data bit stream (Byte mode 0100 + 8-bit length + UTF-8 bytes + terminator + pad bytes)
+  const bits = [];
+  const pushBits = (val, len) => {
+    for (let i = len - 1; i >= 0; i--) bits.push((val >> i) & 1);
+  };
+  pushBits(0b0100, 4);
+  pushBits(bytes.length, 8);
+  for (const b of bytes) pushBits(b, 8);
+  const maxBits = spec.dataCw * 8;
+  pushBits(0, Math.min(4, maxBits - bits.length));
+  while (bits.length % 8 !== 0) bits.push(0);
+  const pads = [0xec, 0x11];
+  for (let p = 0; bits.length < maxBits; p++) pushBits(pads[p & 1], 8);
+
+  const data = [];
+  for (let i = 0; i < bits.length; i += 8) {
+    let cw = 0;
+    for (let b = 0; b < 8; b++) cw = (cw << 1) | bits[i + b];
+    data.push(cw);
+  }
+
+  // GF(256) arithmetic (primitive 0x11d) + Reed-Solomon EC codewords
+  const EXP = new Uint8Array(512);
+  const LOG = new Uint8Array(256);
+  for (let i = 0, x = 1; i < 255; i++) {
+    EXP[i] = x;
+    EXP[i + 255] = x;
+    LOG[x] = i;
+    x <<= 1;
+    if (x & 0x100) x ^= 0x11d;
+  }
+  const gfMul = (a, b) => (a === 0 || b === 0 ? 0 : EXP[LOG[a] + LOG[b]]);
+  let gen = [1];
+  for (let i = 0; i < spec.ecCw; i++) {
+    const next = new Array(gen.length + 1).fill(0);
+    const root = EXP[i];
+    for (let j = 0; j < gen.length; j++) {
+      next[j] ^= gen[j];
+      next[j + 1] ^= gfMul(gen[j], root);
+    }
+    gen = next;
+  }
+  const rem = new Array(spec.ecCw).fill(0);
+  for (const cw of data) {
+    const factor = cw ^ rem[0];
+    rem.shift();
+    rem.push(0);
+    if (factor !== 0) {
+      for (let i = 0; i < spec.ecCw; i++) rem[i] ^= gfMul(gen[i + 1], factor);
+    }
+  }
+  const codewords = data.concat(rem);
+
+  const N = spec.size;
+  const grid = Array.from({ length: N }, () => new Int8Array(N).fill(-1));
+  const isFn = Array.from({ length: N }, () => new Uint8Array(N));
+
+  const setFn = (r, c, v) => {
+    if (r >= 0 && r < N && c >= 0 && c < N) {
+      grid[r][c] = v ? 1 : 0;
+      isFn[r][c] = 1;
+    }
+  };
+
+  // Finder + separators
+  const drawFinder = (r0, c0) => {
+    for (let r = -1; r <= 7; r++) {
+      for (let c = -1; c <= 7; c++) {
+        const inBox = r >= 0 && r <= 6 && c >= 0 && c <= 6;
+        const border = r === 0 || r === 6 || c === 0 || c === 6;
+        const center = r >= 2 && r <= 4 && c >= 2 && c <= 4;
+        setFn(r0 + r, c0 + c, inBox && (border || center));
+      }
+    }
+  };
+  drawFinder(0, 0);
+  drawFinder(0, N - 7);
+  drawFinder(N - 7, 0);
+
+  // Alignment pattern (center at [N-7, N-7] = (22,22) or (26,26))
+  const ac = spec.align[1];
+  for (let dr = -2; dr <= 2; dr++) {
+    for (let dc = -2; dc <= 2; dc++) {
+      const dark = Math.max(Math.abs(dr), Math.abs(dc)) !== 1;
+      setFn(ac + dr, ac + dc, dark);
+    }
+  }
+
+  // Timing strips + dark module
+  for (let i = 8; i < N - 8; i++) {
+    setFn(6, i, (i & 1) === 0);
+    setFn(i, 6, (i & 1) === 0);
+  }
+  setFn(N - 8, 8, 1);
+
+  // Reserve format info cells cleanly before data placement
+  for (let i = 0; i < 9; i++) {
+    if (i !== 6) {
+      isFn[8][i] = 1;
+      isFn[i][8] = 1;
+    }
+  }
+  for (let i = 0; i < 8; i++) isFn[8][N - 8 + i] = 1;
+  for (let i = 0; i < 7; i++) isFn[N - 7 + i][8] = 1;
+
+  // Zigzag upward/downward bit placement
+  const allBits = [];
+  for (const cw of codewords) {
+    for (let b = 7; b >= 0; b--) allBits.push((cw >> b) & 1);
+  }
+  let bitIdx = 0;
+  let dir = -1;
+  for (let col = N - 1; col > 0; col -= 2) {
+    if (col === 6) col--;
+    for (let step = 0; step < N; step++) {
+      const r = dir === -1 ? N - 1 - step : step;
+      for (const c of [col, col - 1]) {
+        if (!isFn[r][c]) {
+          grid[r][c] = bitIdx < allBits.length ? allBits[bitIdx++] : 0;
+        }
+      }
+    }
+    dir *= -1;
+  }
+
+  const maskFns = [
+    (r, c) => (r + c) % 2 === 0,
+    (r) => r % 2 === 0,
+    (_, c) => c % 3 === 0,
+    (r, c) => (r + c) % 3 === 0,
+    (r, c) => (Math.floor(r / 2) + Math.floor(c / 3)) % 2 === 0,
+    (r, c) => ((r * c) % 2) + ((r * c) % 3) === 0,
+    (r, c) => (((r * c) % 2) + ((r * c) % 3)) % 2 === 0,
+    (r, c) => (((r + c) % 2) + ((r * c) % 3)) % 2 === 0,
+  ];
+
+  const writeFormat = (mGrid, maskId) => {
+    const data5 = (spec.ecBits << 3) | maskId;
+    let rem15 = data5 << 10;
+    const g15 = 0x537;
+    for (let i = 14; i >= 10; i--) {
+      if ((rem15 >> i) & 1) rem15 ^= g15 << (i - 10);
+    }
+    const fmt = ((data5 << 10) | rem15) ^ 0x5412;
+    const coords1 = [
+      [8, 0], [8, 1], [8, 2], [8, 3], [8, 4], [8, 5], [8, 7], [8, 8],
+      [7, 8], [5, 8], [4, 8], [3, 8], [2, 8], [1, 8], [0, 8],
+    ];
+    for (let i = 0; i < 15; i++) {
+      const bit = (fmt >> (14 - i)) & 1;
+      const [r1, c1] = coords1[i];
+      mGrid[r1][c1] = bit;
+      if (i < 7) mGrid[N - 1 - i][8] = bit;
+      else mGrid[8][N - 15 + i] = bit;
+    }
+  };
+
+  let bestMask = 0;
+  let bestPenalty = Infinity;
+  let bestGrid = null;
+
+  for (let m = 0; m < 8; m++) {
+    const mg = grid.map((row, r) =>
+      row.map((val, c) => (isFn[r][c] ? val : val ^ (maskFns[m](r, c) ? 1 : 0)))
+    );
+    writeFormat(mg, m);
+
+    // Penalty rule 1 (runs) + 3 (1:1:3:1:1 finder-like) + 4 (balance)
+    let pen = 0;
+    let darkCount = 0;
+    for (let r = 0; r < N; r++) {
+      let run = 1;
+      for (let c = 0; c < N; c++) {
+        if (mg[r][c]) darkCount++;
+        if (c > 0 && mg[r][c] === mg[r][c - 1]) {
+          if (++run === 5) pen += 3;
+          else if (run > 5) pen += 1;
+        } else run = 1;
+      }
+    }
+    for (let c = 0; c < N; c++) {
+      let run = 1;
+      for (let r = 1; r < N; r++) {
+        if (mg[r][c] === mg[r - 1][c]) {
+          if (++run === 5) pen += 3;
+          else if (run > 5) pen += 1;
+        } else run = 1;
+      }
+    }
+    for (let r = 0; r < N - 1; r++) {
+      for (let c = 0; c < N - 1; c++) {
+        const v = mg[r][c];
+        if (v === mg[r][c + 1] && v === mg[r + 1][c] && v === mg[r + 1][c + 1]) pen += 3;
+      }
+    }
+    const pct = (darkCount * 100) / (N * N);
+    pen += Math.floor(Math.abs(pct - 50) / 5) * 10;
+
+    if (pen < bestPenalty) {
+      bestPenalty = pen;
+      bestMask = m;
+      bestGrid = mg;
+    }
+  }
+
+  let rects = "";
+  for (let r = 0; r < N; r++) {
+    for (let c = 0; c < N; c++) {
+      if (bestGrid[r][c]) rects += `<rect x="${c}" y="${r}" width="1" height="1"/>`;
+    }
+  }
+  const safeLabel = String(text).replace(/[&<>"']/g, "");
+  return `<svg viewBox="-2 -2 ${N + 4} ${N + 4}" shape-rendering="crispEdges" role="img" aria-label="QR code for ${safeLabel}"><rect x="-2" y="-2" width="${N + 4}" height="${N + 4}" fill="#ffffff"/><g fill="#111115">${rects}</g></svg>`;
+}
+
+const VCARD_ROUTES = {
+  all: { label: "Main", url: "https://arjsatheesh.github.io/", role: "IT Support & Logistics Operations" },
+  tech: { label: "IT Support", url: "https://arjsatheesh.github.io/#it", role: "IT Support & Network Specialist" },
+  log: { label: "Logistics", url: "https://arjsatheesh.github.io/#logistics", role: "Logistics & Warehouse Operations" },
+};
+
+function copyText(text, btn, baseLabel) {
+  const finish = () => {
+    if (!btn) return;
+    btn.textContent = "Copied ✓";
+    setTimeout(() => {
+      if (btn.isConnected) btn.textContent = baseLabel;
+    }, 1500);
+  };
+  if (navigator.clipboard && navigator.clipboard.writeText) {
+    navigator.clipboard.writeText(text).then(finish, () => finish());
+  } else {
+    const ta = document.createElement("textarea");
+    ta.value = text;
+    document.body.appendChild(ta);
+    ta.select();
+    try { document.execCommand("copy"); } catch {}
+    ta.remove();
+    finish();
+  }
+}
+
+function downloadVcf() {
+  const vcf = [
+    "BEGIN:VCARD",
+    "VERSION:3.0",
+    "N:Satheesh;Arjun;;;",
+    "FN:Arjun Satheesh",
+    "TITLE:IT Support & Logistics Operations Specialist",
+    "EMAIL;TYPE=INTERNET:arjunkrishnagudy1@gmail.com",
+    "ADR;TYPE=HOME:;;Sharjah;;;UAE",
+    "URL:https://arjsatheesh.github.io/",
+    "X-SOCIALPROFILE;TYPE=linkedin:https://www.linkedin.com/in/arjunn-satheesh",
+    "X-SOCIALPROFILE;TYPE=github:https://github.com/Arjsatheesh",
+    "NOTE:B.Tech CSE | Hardware Engg. Diploma | 1+ yr DTDC Operations | Available immediately in UAE",
+    "END:VCARD",
+  ].join("\r\n");
+  const blob = new Blob([vcf], { type: "text/vcard;charset=utf-8" });
+  const a = document.createElement("a");
+  a.href = URL.createObjectURL(blob);
+  a.download = "Arjun_Satheesh.vcf";
+  document.body.appendChild(a);
+  a.click();
+  setTimeout(() => {
+    URL.revokeObjectURL(a.href);
+    a.remove();
+  }, 400);
+}
+
+window.openProfile = function openProfile(initialTab = "about") {
+  let activeTab = initialTab === "card" ? "card" : "about";
+  let routeKey = cur === "log" ? "log" : cur === "tech" ? "tech" : "all";
+
   showModal(
     "Arjun Satheesh",
-    `<dl class="kv">
-      <dt>Based in</dt><dd>Sharjah, UAE</dd>
-      <dt>Nationality</dt><dd>Indian</dd>
-      <dt>Languages</dt><dd>Malayalam (native), English (fluent), Hindi &amp; Tamil (intermediate)</dd>
-      <dt>Education</dt><dd>B.Tech CSE · Diploma in Computer Hardware Engineering</dd>
-      <dt>Target Roles</dt><dd>IT Support, Network Technician, Logistics &amp; Operations (UAE)</dd>
-      <dt>Availability</dt><dd>Immediate</dd>
-    </dl>
-    <h4>Outside Work</h4>
-    <ul class="chips"><li>🎬 Cinema (Letterboxd)</li><li>🏋️ Gym</li><li>🛠️ Building web apps</li></ul>
-    <h4>Connect</h4>
-    <div class="links">
-      <a href="https://www.linkedin.com/in/arjunn-satheesh" target="_blank" rel="noopener">LinkedIn</a>
-      <a href="https://github.com/Arjsatheesh" target="_blank" rel="noopener">GitHub</a>
-      <a href="https://www.instagram.com/6junn_" target="_blank" rel="noopener">Instagram</a>
-      <a href="https://boxd.it/68aYL" target="_blank" rel="noopener">Letterboxd</a>
-      <a href="mailto:arjunkrishnagudy1@gmail.com">Email</a>
-      <button type="button" onclick="openVerify()">WhatsApp</button>
+    `<div class="prof-tabs" role="tablist" aria-label="Profile views">
+      <button class="prof-tab" type="button" role="tab" data-ptab="about" aria-selected="${activeTab === "about"}">Overview</button>
+      <button class="prof-tab" type="button" role="tab" data-ptab="card" aria-selected="${activeTab === "card"}">QR Business Card</button>
+    </div>
+    <div data-panel="about"${activeTab === "about" ? "" : " hidden"}>
+      <dl class="kv">
+        <dt>Based in</dt><dd>Sharjah, UAE</dd>
+        <dt>Nationality</dt><dd>Indian</dd>
+        <dt>Languages</dt><dd>Malayalam (native), English (fluent), Hindi &amp; Tamil (intermediate)</dd>
+        <dt>Education</dt><dd>B.Tech CSE · Diploma in Computer Hardware Engineering</dd>
+        <dt>Target Roles</dt><dd>IT Support, Network Technician, Logistics &amp; Operations (UAE)</dd>
+        <dt>Availability</dt><dd>Immediate</dd>
+      </dl>
+      <h4>Outside Work</h4>
+      <ul class="chips"><li>🎬 Cinema (Letterboxd)</li><li>🏋️ Gym</li><li>🛠️ Building web apps</li></ul>
+      <h4>Connect</h4>
+      <div class="links">
+        <a href="https://www.linkedin.com/in/arjunn-satheesh" target="_blank" rel="noopener">LinkedIn</a>
+        <a href="https://github.com/Arjsatheesh" target="_blank" rel="noopener">GitHub</a>
+        <a href="https://www.instagram.com/6junn_" target="_blank" rel="noopener">Instagram</a>
+        <a href="https://boxd.it/68aYL" target="_blank" rel="noopener">Letterboxd</a>
+        <a href="mailto:arjunkrishnagudy1@gmail.com">Email</a>
+        <button type="button" onclick="openVerify()">WhatsApp</button>
+      </div>
+    </div>
+    <div class="vcard" data-panel="card"${activeTab === "card" ? "" : " hidden"}>
+      <div class="vcard-hero">
+        <div class="vcard-qr-box" data-qr-box></div>
+        <div class="vcard-meta">
+          <span class="vcard-role-kicker">UAE Interview Digital Card</span>
+          <h4 class="vcard-name">Arjun Satheesh</h4>
+          <p class="vcard-sub" data-vc-role></p>
+          <div class="vcard-url-chip" data-vc-url></div>
+          <div class="vcard-routes" role="group" aria-label="Target QR route">
+            ${Object.entries(VCARD_ROUTES)
+              .map(
+                ([k, v]) =>
+                  `<button class="vcard-route-btn" type="button" data-route="${k}" aria-pressed="${k === routeKey}">${v.label}</button>`
+              )
+              .join("")}
+          </div>
+        </div>
+      </div>
+      <div class="vcard-actions">
+        <button class="vcard-btn is-primary" type="button" data-vc-action="vcf">Save Contact (.vcf)</button>
+        <button class="vcard-btn" type="button" data-vc-action="link">Copy Portfolio Link</button>
+        <button class="vcard-btn" type="button" data-vc-action="email">Copy Email</button>
+        <button class="vcard-btn" type="button" data-vc-action="linkedin">Copy LinkedIn</button>
+      </div>
     </div>`,
     true
   );
+
+  const dbEl = document.getElementById("db");
+  const renderCard = () => {
+    const info = VCARD_ROUTES[routeKey] || VCARD_ROUTES.all;
+    const qrBox = dbEl.querySelector("[data-qr-box]");
+    const urlEl = dbEl.querySelector("[data-vc-url]");
+    const roleEl = dbEl.querySelector("[data-vc-role]");
+    if (qrBox) qrBox.innerHTML = buildQrSvg(info.url);
+    if (urlEl) urlEl.textContent = info.url;
+    if (roleEl) roleEl.textContent = `${info.role} · Sharjah, UAE`;
+    dbEl.querySelectorAll("[data-route]").forEach((b) => {
+      b.setAttribute("aria-pressed", b.dataset.route === routeKey ? "true" : "false");
+    });
+  };
+  renderCard();
+
+  dbEl.querySelectorAll("[data-ptab]").forEach((tab) => {
+    tab.addEventListener("click", () => {
+      activeTab = tab.dataset.ptab;
+      dbEl.querySelectorAll("[data-ptab]").forEach((t) =>
+        t.setAttribute("aria-selected", t.dataset.ptab === activeTab ? "true" : "false")
+      );
+      dbEl.querySelectorAll("[data-panel]").forEach((p) => {
+        p.hidden = p.dataset.panel !== activeTab;
+      });
+    });
+  });
+
+  dbEl.querySelectorAll("[data-route]").forEach((btn) => {
+    btn.addEventListener("click", () => {
+      routeKey = btn.dataset.route;
+      renderCard();
+    });
+  });
+
+  dbEl.querySelectorAll("[data-vc-action]").forEach((btn) => {
+    btn.addEventListener("click", () => {
+      const act = btn.dataset.vcAction;
+      if (act === "vcf") downloadVcf();
+      else if (act === "link") copyText((VCARD_ROUTES[routeKey] || VCARD_ROUTES.all).url, btn, "Copy Portfolio Link");
+      else if (act === "email") copyText("arjunkrishnagudy1@gmail.com", btn, "Copy Email");
+      else if (act === "linkedin") copyText("https://www.linkedin.com/in/arjunn-satheesh", btn, "Copy LinkedIn");
+    });
+  });
 };
 
 window.openCV = function openCV() {
@@ -530,8 +886,8 @@ window.openVerify = function openVerify() {
   window.open("https://wa.me/" + atob(WA_B64), "_blank", "noopener");
 };
 
-document.getElementById("myprof").addEventListener("click", window.openProfile);
-document.getElementById("more-btn").addEventListener("click", window.openProfile);
+document.getElementById("myprof").addEventListener("click", () => window.openProfile("card"));
+document.getElementById("more-btn").addEventListener("click", () => window.openProfile("about"));
 dlg.addEventListener("click", (e) => {
   if (e.target === dlg) dlg.close();
 });
@@ -624,9 +980,166 @@ const TERM_SCRIPTS = {
   },
 };
 
+const termShell = document.getElementById("term-shell");
+const termBody = document.getElementById("term-body");
 const termEl = document.getElementById("term");
 const termTitleEl = document.getElementById("term-title");
+const termForm = document.getElementById("term-form");
+const termInput = document.getElementById("term-input");
+const cmdHistory = [];
+let cmdHistIdx = -1;
+let userShellActive = false;
+
+function appendTermLine(text, cls) {
+  const span = document.createElement("span");
+  if (cls) span.className = cls;
+  span.textContent = text;
+  termEl.appendChild(span);
+  termEl.appendChild(document.createTextNode("\n"));
+  if (termBody) termBody.scrollTop = termBody.scrollHeight;
+}
+
+function enterInteractiveShell() {
+  if (userShellActive) return;
+  userShellActive = true;
+  ++termRunId; // Stop auto-typing demo immediately so user owns the shell
+  if (termShell) termShell.classList.add("is-interactive");
+}
+
+function execTermCommand(raw) {
+  const input = raw.trim();
+  if (!input) return;
+  enterInteractiveShell();
+  cmdHistory.unshift(input);
+  cmdHistIdx = -1;
+  appendTermLine(`$ ${input}`, "cmd");
+
+  const parts = input.split(/\s+/);
+  const cmd = parts[0].toLowerCase();
+  const arg = (parts[1] || "").toLowerCase();
+
+  if (cmd === "help" || cmd === "?") {
+    appendTermLine("Available commands:", "ok");
+    appendTermLine("  whoami          Role, location & UAE availability");
+    appendTermLine("  skills          IT support, networking & ops stack");
+    appendTermLine("  projects [1-4]  List projects or open details modal");
+    appendTermLine("  experience      DTDC Express & Teklearn highlights");
+    appendTermLine("  mode it|log|all Switch theme & live background");
+    appendTermLine("  stack / dispatch Run container crane & truck yard");
+    appendTermLine("  ping [host]     Simulated LAN / branch telemetry");
+    appendTermLine("  qr / card       Open QR Digital Business Card");
+    appendTermLine("  cv / contact    Open CV downloads or print contacts");
+    appendTermLine("  clear           Clear terminal output");
+    return;
+  }
+
+  if (cmd === "clear" || cmd === "cls") {
+    termEl.textContent = "";
+    return;
+  }
+
+  if (cmd === "whoami") {
+    appendTermLine("Arjun Satheesh · Sharjah, UAE (Available immediately)", "ok");
+    appendTermLine("B.Tech CSE · Hardware Engg. Diploma · 1+ yr DTDC Express");
+    appendTermLine("IT Support, Networking (TCP/IP/DHCP/DNS) & Logistics Ops");
+    return;
+  }
+
+  if (cmd === "skills") {
+    appendTermLine("[IT]  Windows/Linux, Active Directory, M365, TCP/IP, Printers", "ok");
+    appendTermLine("[OPS] Inbound/Outbound Dispatch, Stock Audits, WMS, Excel", "ok");
+    appendTermLine("[DEV] JavaScript, Angular, Next.js, Node/Workers, Python", "w");
+    return;
+  }
+
+  if (cmd === "experience" || cmd === "exp") {
+    appendTermLine("1. DTDC Express (2025-2026) — Associate Ops & IT Support", "ok");
+    appendTermLine("   Workstation/printer recovery, LAN uptime & dispatch SLAs.");
+    appendTermLine("2. Teklearn — Frontend Developer Intern", "w");
+    appendTermLine("   Responsive Angular UI components & client-side workflows.");
+    return;
+  }
+
+  if (cmd === "projects" || cmd === "ls") {
+    if (arg && /^[1-4]$/.test(arg)) {
+      const target = PROJECTS[Number(arg) - 1];
+      if (target) {
+        openProj(target);
+        appendTermLine(`Opened project card: ${target.name}`, "ok");
+        return;
+      }
+    }
+    PROJECTS.forEach((p, idx) => {
+      appendTermLine(`  ${idx + 1}. ${p.name} — ${p.tag}`);
+    });
+    appendTermLine("Tip: run `projects 1` .. `projects 4` to inspect.", "w");
+    return;
+  }
+
+  if (cmd === "mode" || cmd === "it" || cmd === "log" || cmd === "logistics" || cmd === "all") {
+    const rawTarget = cmd === "mode" ? arg : cmd;
+    const map = { it: "tech", tech: "tech", log: "log", logistics: "log", all: "all" };
+    const next = map[rawTarget];
+    if (!next) {
+      appendTermLine("Usage: mode it | mode log | mode all", "err");
+      return;
+    }
+    build(next, { keepTerm: true });
+    appendTermLine(`Switched portfolio mode -> ${next.toUpperCase()}`, "ok");
+    return;
+  }
+
+  if (cmd === "stack" || cmd === "dispatch") {
+    if (cur !== "log") build("log", { keepTerm: true });
+    setTimeout(() => {
+      const btnId = cmd === "stack" ? "lg-add-btn" : "lg-dispatch-btn";
+      const btn = document.getElementById(btnId);
+      if (btn) btn.click();
+    }, 60);
+    appendTermLine(
+      cmd === "stack"
+        ? "Crane dispatched: adding container to Red & White yard..."
+        : "Truck dispatch initiated: shipping loaded flatbed...",
+      "ok"
+    );
+    return;
+  }
+
+  if (cmd === "ping") {
+    const host = arg || "dtdc-branch-gw";
+    appendTermLine(`PING ${host} (10.24.8.1): 32 bytes data`);
+    appendTermLine(`Reply from 10.24.8.1: bytes=32 time=2ms TTL=64`, "ok");
+    appendTermLine(`Reply from 10.24.8.1: bytes=32 time=3ms TTL=64`, "ok");
+    appendTermLine(`0% packet loss · Printer & WMS link nominal`, "ok");
+    return;
+  }
+
+  if (cmd === "qr" || cmd === "card" || cmd === "profile") {
+    window.openProfile("card");
+    appendTermLine("Opened QR Digital Business Card modal.", "ok");
+    return;
+  }
+
+  if (cmd === "cv" || cmd === "resume") {
+    window.openCV();
+    appendTermLine("Opened CV downloads.", "ok");
+    return;
+  }
+
+  if (cmd === "contact" || cmd === "email") {
+    appendTermLine("Email:    arjunkrishnagudy1@gmail.com", "ok");
+    appendTermLine("LinkedIn: linkedin.com/in/arjunn-satheesh");
+    appendTermLine("GitHub:   github.com/Arjsatheesh");
+    appendTermLine("Tip: run `qr` to scan or save vCard (.vcf).", "w");
+    return;
+  }
+
+  appendTermLine(`command not found: ${cmd}. Try 'help'.`, "err");
+}
+
 function runTerm() {
+  userShellActive = false;
+  if (termShell) termShell.classList.remove("is-interactive");
   const active = TERM_SCRIPTS[cur] || TERM_SCRIPTS.tech;
   if (termTitleEl) termTitleEl.textContent = active.title;
   const lines = active.lines;
@@ -664,9 +1177,45 @@ function runTerm() {
   }
   nextLine();
 }
+
 document.getElementById("term-replay").addEventListener("click", () => {
+  if (termInput) termInput.value = "";
   runTerm();
 });
+
+if (termBody && termInput) {
+  termBody.addEventListener("click", () => termInput.focus());
+  termInput.addEventListener("focus", () => enterInteractiveShell());
+  termInput.addEventListener("keydown", (e) => {
+    if (e.key === "ArrowUp") {
+      e.preventDefault();
+      if (cmdHistory.length && cmdHistIdx < cmdHistory.length - 1) {
+        termInput.value = cmdHistory[++cmdHistIdx];
+      }
+    } else if (e.key === "ArrowDown") {
+      e.preventDefault();
+      if (cmdHistIdx > 0) termInput.value = cmdHistory[--cmdHistIdx];
+      else {
+        cmdHistIdx = -1;
+        termInput.value = "";
+      }
+    } else if (e.key === "Tab") {
+      e.preventDefault();
+      const cmds = ["help", "whoami", "skills", "projects", "experience", "mode ", "stack", "dispatch", "ping", "qr", "cv", "contact", "clear"];
+      const hit = cmds.find((c) => c.startsWith(termInput.value.toLowerCase()));
+      if (hit) termInput.value = hit;
+    }
+  });
+}
+
+if (termForm && termInput) {
+  termForm.addEventListener("submit", (e) => {
+    e.preventDefault();
+    const val = termInput.value;
+    termInput.value = "";
+    execTermCommand(val);
+  });
+}
 
 build(REV[location.hash.slice(1)] || "tech");
 
