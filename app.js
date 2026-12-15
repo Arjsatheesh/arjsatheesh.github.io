@@ -24,6 +24,36 @@ const DATA = {
           ["Live Demo ↗", "https://roadguard-pro.vercel.app/"],
           ["GitHub Code", "https://github.com/Arjsatheesh/roadguard-pro"],
         ],
+        arch: [
+          {
+            layer: "Client",
+            title: "3-Step SOS Capture",
+            summary: "GPS location, issue category & vehicle type",
+            detail: "Collects live coordinates, vehicle class, and breakdown symptoms across desktop and mobile with OTP verification and Multi-Vehicle Garage presets.",
+            note: "Fault tolerance: works offline-friendly on weak highway data via compact payloads.",
+          },
+          {
+            layer: "AI Engine",
+            title: "Gemini + Triage Fallback",
+            summary: "Severity scoring & instant self-checks",
+            detail: "Routes symptoms through Gemini API for structured breakdown triage while keeping a deterministic rule engine ready if LLM calls rate-limit or fail.",
+            note: "Zero single point of failure: built-in triage guarantees response continuity.",
+          },
+          {
+            layer: "Dispatch",
+            title: "Vehicle-Adjusted Pricing",
+            summary: "Dynamic INR estimate & Provider match",
+            detail: "Computes transparent tow/repair rates from distance and vehicle weight class, then pushes job alerts to Provider and Admin dashboards.",
+            note: "Role separation: isolated Driver, Provider, and Admin views.",
+          },
+          {
+            layer: "Maps / Safety",
+            title: "Leaflet Live Fleet Link",
+            summary: "OpenStreetMap tracking & family share",
+            detail: "Renders responder route updates on Leaflet tiles without proprietary map lock-in and generates shareable Family Safety tracking links.",
+            note: "Live tracking link updates ETA cleanly without exposing driver credentials.",
+          },
+        ],
       },
       {
         t: "Reelmood",
@@ -45,6 +75,36 @@ const DATA = {
           ["Live Site ↗", "https://arjsatheesh.github.io/reelmood/"],
           ["GitHub Code", "https://github.com/Arjsatheesh/reelmood"],
         ],
+        arch: [
+          {
+            layer: "Frontend",
+            title: "5-Question Mood Engine",
+            summary: "Mood, vibe, language & runtime filters",
+            detail: "Translates quick mood selections into weighted TMDB genre/keyword/vote-count queries covering EN, HI, ML, and TA releases.",
+            note: "Unit-tested matching weights prevent empty result dead-ends.",
+          },
+          {
+            layer: "Edge Proxy",
+            title: "Cloudflare Worker Gateway",
+            summary: "Zero exposed API keys & CORS control",
+            detail: "All TMDB endpoints route through a serverless Cloudflare Worker that injects private Bearer credentials on the edge before forwarding requests.",
+            note: "Security: TMDB API token never leaves Cloudflare secrets.",
+          },
+          {
+            layer: "Data API",
+            title: "TMDB Catalog & Providers",
+            summary: "UAE, IN, US & UK watch availability",
+            detail: "Enriches each title with trailers, cast filmographies, and regional OTT streaming badges tailored to UAE, India, US, and UK.",
+            note: "Multi-region provider lookup per selected user region.",
+          },
+          {
+            layer: "Browser State",
+            title: "Watchlist & Film Diary",
+            summary: "Instant local persistence & seen tracking",
+            detail: "Stores saved watchlist picks, watched history, and mood preferences in local storage so repeat visits feel immediate with zero sign-up friction.",
+            note: "Zero backend database overhead for instant static GitHub Pages loads.",
+          },
+        ],
       },
       {
         t: "Grade Vision AI",
@@ -60,6 +120,36 @@ const DATA = {
         links: [
           ["GitHub Code", "https://github.com/Arjsatheesh/Grade-Vision-AI"],
         ],
+        arch: [
+          {
+            layer: "Ingest",
+            title: "Answer Sheet Preprocessing",
+            summary: "Contrast normalization & skew cleanup",
+            detail: "Prepares scanned printed or handwritten student sheets by normalizing lighting, cropping answer regions, and reducing scan noise.",
+            note: "Improves character recognition accuracy on uneven mobile scans.",
+          },
+          {
+            layer: "OCR",
+            title: "Text & Line Extraction",
+            summary: "Image-to-text transcription pipeline",
+            detail: "Extracts structured plain text strings per question slot and normalizes spelling/punctuation noise before semantic comparison.",
+            note: "Decoupled OCR stage enables swapping recognition backends cleanly.",
+          },
+          {
+            layer: "NLP Model",
+            title: "Semantic Rubric Scoring",
+            summary: "Concept similarity vs answer key",
+            detail: "Compares student meaning against model reference answers using NLP embeddings rather than brittle exact-keyword matching.",
+            note: "Rewards paraphrased understanding instead of rote memorization.",
+          },
+          {
+            layer: "Output",
+            title: "Structured Score Report",
+            summary: "Marks awarded + missed key concepts",
+            detail: "Produces a per-question mark tally along with highlighted rubric points hit or missed so reviewers can audit quickly.",
+            note: "Built to slash manual exam grading turnaround.",
+          },
+        ],
       },
       {
         t: "Blind Walking Stick",
@@ -73,6 +163,36 @@ const DATA = {
           "Authored the embedded C++ control loop and threshold calibration on Arduino Nano.",
         ],
         links: [],
+        arch: [
+          {
+            layer: "Sensor",
+            title: "HC-SR04 Ultrasonic Ping",
+            summary: "Continuous echo time-of-flight scan",
+            detail: "Emits 40kHz ultrasonic bursts ahead of the user and measures microsecond echo round-trip duration to calculate obstacle distance.",
+            note: "Hardware polling runs in tight sub-100ms intervals for live response.",
+          },
+          {
+            layer: "MCU",
+            title: "Arduino Nano C++ Filter",
+            summary: "Noise smoothing & threshold gating",
+            detail: "Applies median/moving spike rejection to eliminate stray floor reflections before classifying obstacle proximity tiers.",
+            note: "Prevents false alarms from uneven ground textures.",
+          },
+          {
+            layer: "Logic",
+            title: "Proximity Zone Mapping",
+            summary: "Safe / Caution / Immediate-Stop bands",
+            detail: "Maps filtered centimeter distance cleanly into stepped urgency bands so users perceive how close obstacles are without looking.",
+            note: "Tunable thresholds for indoor corridors vs outdoor paths.",
+          },
+          {
+            layer: "Actuator",
+            title: "Cadence Buzzer Feedback",
+            summary: "Frequency-modulated audio alerts",
+            detail: "Drives piezo buzzer pulse intervals that speed up dynamically as distance narrows, preserving situational awareness.",
+            note: "Low-power GPIO output built for battery endurance.",
+          },
+        ],
       },
     ],
   },
@@ -297,6 +417,99 @@ function renderSectionHeader(kicker, title, count) {
     </div>`;
 }
 
+function openProjectArch(item) {
+  const nodes = item.arch || [];
+  let activeTab = "arch";
+  let activeStep = 0;
+
+  const linksHtml = item.links.length
+    ? `<div class="links" style="margin-top:16px">${item.links
+        .map((l) => `<a href="${l[1]}" target="_blank" rel="noopener">${l[0]}</a>`)
+        .join("")}</div>`
+    : "";
+
+  showModal(
+    `${item.i} ${item.t}`,
+    `<div class="prof-tabs" role="tablist" aria-label="Project details">
+      <button class="prof-tab" type="button" role="tab" data-pjtab="arch" aria-selected="true">Architecture Flow</button>
+      <button class="prof-tab" type="button" role="tab" data-pjtab="overview" aria-selected="false">Overview &amp; Stack</button>
+    </div>
+    <div class="arch-wrap" data-pjpanel="arch">
+      <div class="arch-flow" role="group" aria-label="Interactive system flow">
+        ${nodes
+          .map(
+            (n, idx) => `
+          <button class="arch-node" type="button" data-arch-idx="${idx}" aria-pressed="${idx === 0}">
+            <div class="arch-node-top">
+              <span class="arch-step">Step ${idx + 1}</span>
+              <span class="arch-layer">${n.layer}</span>
+            </div>
+            <div class="arch-node-title">${n.title}</div>
+            <div class="arch-node-sub">${n.summary}</div>
+          </button>`
+          )
+          .join("")}
+      </div>
+      <div class="arch-detail" data-arch-detail></div>
+    </div>
+    <div data-pjpanel="overview" hidden>
+      <p style="color:var(--acc);font-weight:500">${item.s}</p>
+      <ul class="project-points" style="margin:0 0 14px;padding-left:18px;display:grid;gap:8px">
+        ${item.d.map((line) => `<li>${line}</li>`).join("")}
+      </ul>
+      <h4>Tech Stack</h4>
+      <ul class="chips">${item.tags.map((tag) => `<li>${tag}</li>`).join("")}</ul>
+      ${linksHtml}
+    </div>`,
+    false
+  );
+
+  const dbEl = document.getElementById("db");
+  const detailEl = dbEl.querySelector("[data-arch-detail]");
+
+  const renderStep = () => {
+    const node = nodes[activeStep];
+    if (!node || !detailEl) return;
+    dbEl.querySelectorAll("[data-arch-idx]").forEach((btn) => {
+      btn.setAttribute("aria-pressed", Number(btn.dataset.archIdx) === activeStep ? "true" : "false");
+    });
+    detailEl.innerHTML = `
+      <div class="arch-detail-head">
+        <h4 class="arch-detail-title">${activeStep + 1}. ${node.title} (${node.layer})</h4>
+        <button class="arch-next-btn" type="button" data-arch-next>Step Next →</button>
+      </div>
+      <p>${node.detail}</p>
+      <div class="arch-note">${node.note}</div>`;
+    const nextBtn = detailEl.querySelector("[data-arch-next]");
+    if (nextBtn) {
+      nextBtn.addEventListener("click", () => {
+        activeStep = (activeStep + 1) % nodes.length;
+        renderStep();
+      });
+    }
+  };
+  renderStep();
+
+  dbEl.querySelectorAll("[data-arch-idx]").forEach((btn) => {
+    btn.addEventListener("click", () => {
+      activeStep = Number(btn.dataset.archIdx);
+      renderStep();
+    });
+  });
+
+  dbEl.querySelectorAll("[data-pjtab]").forEach((tab) => {
+    tab.addEventListener("click", () => {
+      activeTab = tab.dataset.pjtab;
+      dbEl.querySelectorAll("[data-pjtab]").forEach((t) =>
+        t.setAttribute("aria-selected", t.dataset.pjtab === activeTab ? "true" : "false")
+      );
+      dbEl.querySelectorAll("[data-pjpanel]").forEach((p) => {
+        p.hidden = p.dataset.pjpanel !== activeTab;
+      });
+    });
+  });
+}
+
 function renderProjectsSection(sec) {
   const block = DATA.projects;
   const wrap = document.createElement("section");
@@ -314,16 +527,14 @@ function renderProjectsSection(sec) {
     const badgeHtml = it.live
       ? `<span class="project-badge"><span class="project-live-dot"></span>Live App</span>`
       : `<span class="project-badge">Engineering Project</span>`;
-    const linksHtml = it.links.length
-      ? `<div class="project-actions">${it.links
-          .map(
-            (l) =>
-              `<a class="btn-glass btn-glass-sm" href="${l[1]}" target="_blank" rel="noopener">${l[0]}</a>`
-          )
-          .join("")}</div>`
-      : "";
+    const linksHtml = it.links
+      .map(
+        (l) =>
+          `<a class="btn-glass btn-glass-sm" href="${l[1]}" target="_blank" rel="noopener">${l[0]}</a>`
+      )
+      .join("");
     card.innerHTML = `
-      <div class="project-banner" style="background:${it.banner}">
+      <div class="project-banner" data-open-arch style="background:${it.banner}" title="Inspect interactive architecture flow">
         <div class="project-banner-top">
           ${badgeHtml}
           <span style="font-size:28px;line-height:1">${it.i}</span>
@@ -336,8 +547,14 @@ function renderProjectsSection(sec) {
       <div class="project-body">
         <ul class="project-points">${it.d.map((line) => `<li>${line}</li>`).join("")}</ul>
         <ul class="tags">${it.tags.map((tag) => `<li>${tag}</li>`).join("")}</ul>
-        ${linksHtml}
+        <div class="project-actions">
+          ${linksHtml}
+          <button class="btn-glass btn-glass-sm" type="button" data-open-arch>Architecture ⚡</button>
+        </div>
       </div>`;
+    card.querySelectorAll("[data-open-arch]").forEach((trigger) => {
+      trigger.addEventListener("click", () => openProjectArch(it));
+    });
     grid.appendChild(card);
   });
   sec.appendChild(wrap);
@@ -1061,18 +1278,19 @@ function execTermCommand(raw) {
   }
 
   if (cmd === "projects" || cmd === "ls") {
+    const items = DATA.projects.items;
     if (arg && /^[1-4]$/.test(arg)) {
-      const target = PROJECTS[Number(arg) - 1];
+      const target = items[Number(arg) - 1];
       if (target) {
-        openProj(target);
-        appendTermLine(`Opened project card: ${target.name}`, "ok");
+        openProjectArch(target);
+        appendTermLine(`Opened architecture flow: ${target.t}`, "ok");
         return;
       }
     }
-    PROJECTS.forEach((p, idx) => {
-      appendTermLine(`  ${idx + 1}. ${p.name} — ${p.tag}`);
+    items.forEach((p, idx) => {
+      appendTermLine(`  ${idx + 1}. ${p.t} — ${p.s}`);
     });
-    appendTermLine("Tip: run `projects 1` .. `projects 4` to inspect.", "w");
+    appendTermLine("Tip: run `projects 1` .. `projects 4` to inspect flow.", "w");
     return;
   }
 
