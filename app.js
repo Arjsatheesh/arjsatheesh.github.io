@@ -56,6 +56,58 @@ const DATA = {
         ],
       },
       {
+        t: "TrackDirect",
+        i: "📦",
+        s: "Official Courier Tracking Directory · Live Site",
+        banner: "linear-gradient(135deg, rgba(210, 255, 38, 0.42) 0%, rgba(22, 163, 74, 0.28) 55%, rgba(13, 14, 12, 0.92) 100%)",
+        live: true,
+        tags: [
+          "Next.js 16",
+          "TypeScript",
+          "Tailwind CSS",
+          "28 Carriers",
+          "Vercel",
+        ],
+        d: [
+          "Single-directory courier tracker across 28 global and regional carriers (UPS, FedEx, DHL, USPS, India Post, DTDC, Blue Dart, Royal Mail) that routes straight to verified official portals.",
+          "Features instant tracking-format auto-detection, dedicated `/couriers/[id]` static pages, clipboard copy assist for CAPTCHA-gated portals, and local browser lookup history.",
+        ],
+        links: [
+          ["Live Site ↗", "https://trackdirect.vercel.app/"],
+          ["GitHub Code", "https://github.com/Arjsatheesh/trackdirect"],
+        ],
+        arch: [
+          {
+            layer: "Client",
+            title: "Accessible Tracking Workbench",
+            summary: "Auto-normalization, kinetic UI & local history",
+            detail: "Normalizes pasted tracking codes, syncs ARIA validation after user interaction, and stores recent lookups privately in versioned browser localStorage.",
+            note: "Zero server tracking or third-party ad scraping.",
+          },
+          {
+            layer: "Detection",
+            title: "Carrier Pattern Engine",
+            summary: "Confidence-ranked regex matching across 28 carriers",
+            detail: "Recognizes UPS 1Z codes, UPU S10 international formats (IN, GB, US, DE, AU), FedEx/DHL digit lengths, and regional courier prefixes in real time.",
+            note: "Surfaces clickable candidate chips when formats overlap.",
+          },
+          {
+            layer: "Routing",
+            title: "Official Portal & Clipboard Assist",
+            summary: "Direct deep-links + CAPTCHA portal fallback",
+            detail: "Pre-fills official carrier tracking URLs where supported and automatically copies tracking numbers to the clipboard for portals like India Post, Blue Dart, and DTDC.",
+            note: "Protects users from lookalike tracking phishing sites.",
+          },
+          {
+            layer: "Deployment",
+            title: "Next.js 16 Static + Vercel CI",
+            summary: "33 pre-rendered routes & GitHub auto-deploy",
+            detail: "Pre-renders the main directory plus 28 dedicated `/couriers/[id]` pages at build time with instant production rollouts on push to main.",
+            note: "Zero external font or runtime database dependencies.",
+          },
+        ],
+      },
+      {
         t: "Reelmood",
         i: "🎬",
         s: "Mood-Based Movie Discovery · Live Site",
@@ -1257,6 +1309,7 @@ const TERM_SCRIPTS = {
       ["LAN / DHCP / Label Printers: HEALTHY", "ok"],
       ["$ check-deployments --production", ""],
       ["roadguard-pro.vercel.app  →  HTTP 200", "ok"],
+      ["trackdirect.vercel.app    →  HTTP 200", "ok"],
       ["arjsatheesh.github.io/reelmood  →  HTTP 200", "ok"],
       ["✔ Available immediately in Sharjah & Dubai, UAE", "ok"],
     ],
@@ -1305,7 +1358,7 @@ function execTermCommand(raw) {
     appendTermLine("Available commands:", "ok");
     appendTermLine("  whoami          Role, location & UAE availability");
     appendTermLine("  skills          IT support, networking & ops stack");
-    appendTermLine("  projects [1-4]  List projects or open details modal");
+    appendTermLine("  projects [1-5]  List projects or open details modal");
     appendTermLine("  experience      DTDC Express & Teklearn highlights");
     appendTermLine("  mode it|log|all Switch theme & live background");
     appendTermLine("  stack / dispatch Run container crane & truck yard");
@@ -1345,7 +1398,7 @@ function execTermCommand(raw) {
 
   if (cmd === "projects" || cmd === "ls") {
     const items = DATA.projects.items;
-    if (arg && /^[1-4]$/.test(arg)) {
+    if (arg && /^[1-5]$/.test(arg)) {
       const target = items[Number(arg) - 1];
       if (target) {
         openProjectArch(target);
@@ -1356,7 +1409,7 @@ function execTermCommand(raw) {
     items.forEach((p, idx) => {
       appendTermLine(`  ${idx + 1}. ${p.t} — ${p.s}`);
     });
-    appendTermLine("Tip: run `projects 1` .. `projects 4` to inspect flow.", "w");
+    appendTermLine("Tip: run `projects 1` .. `projects 5` to inspect flow.", "w");
     return;
   }
 
