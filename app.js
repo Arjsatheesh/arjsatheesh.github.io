@@ -634,7 +634,73 @@ function build(persona, opts = {}) {
     else renderBentoSection(mainEl, key);
   });
 
+  if (typeof setupScrollReveal === "function") setupScrollReveal();
   if (typeof runTerm === "function" && !opts.keepTerm) runTerm();
+}
+
+let scrollRevObs = null;
+function setupScrollReveal() {
+  if (scrollRevObs) {
+    scrollRevObs.disconnect();
+    scrollRevObs = null;
+  }
+  const targets = document.querySelectorAll(
+    ".kpi-strip, .section-heading-block, .project-card, .panel, .bento-card, .footer-panel"
+  );
+  if (RM || !("IntersectionObserver" in window)) {
+    targets.forEach((el) => {
+      el.classList.remove("sr", "is-in");
+      el.style.removeProperty("--sr-d");
+    });
+    return;
+  }
+
+  // Assign gentle per-grid stagger delays without breaking later snappy hover transforms
+  document.querySelectorAll(".projects-grid, .exp-grid, .bento-grid").forEach((grid) => {
+    [...grid.children].forEach((card, idx) => {
+      card.style.setProperty("--sr-d", `${Math.min(idx, 4) * 70}ms`);
+    });
+  });
+
+  const revealEl = (el) => {
+    const delayMs = parseInt(el.style.getPropertyValue("--sr-d") || "0", 10) || 0;
+    el.classList.add("is-in");
+    setTimeout(() => {
+      if (el.isConnected) {
+        el.classList.remove("sr", "is-in");
+        el.style.removeProperty("--sr-d");
+      }
+    }, 650 + delayMs);
+  };
+
+  scrollRevObs = new IntersectionObserver(
+    (entries) => {
+      for (const entry of entries) {
+        if (!entry.isIntersecting) continue;
+        const el = entry.target;
+        scrollRevObs.unobserve(el);
+        revealEl(el);
+      }
+    },
+    { threshold: 0.08, rootMargin: "0px 0px -30px 0px" }
+  );
+
+  const vh = window.innerHeight || 900;
+  targets.forEach((el) => {
+    if (el.dataset.srDone === "1") return;
+    const rect = el.getBoundingClientRect();
+    el.style.transition = "none";
+    el.classList.add("sr");
+    void el.offsetHeight;
+    el.style.transition = "";
+    el.dataset.srDone = "1";
+    // If already above or well inside initial viewport, animate smoothly right away
+    if (rect.top < vh * 0.92) {
+      requestAnimationFrame(() => requestAnimationFrame(() => revealEl(el)));
+    } else {
+      scrollRevObs.observe(el);
+    }
+  });
 }
 
 document.querySelectorAll("#seg button, #seg-mobile button").forEach((btn) => {
