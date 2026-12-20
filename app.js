@@ -1364,6 +1364,7 @@ function execTermCommand(raw) {
     appendTermLine("  stack / dispatch Run container crane & truck yard");
     appendTermLine("  ping [host]     Simulated LAN / branch telemetry");
     appendTermLine("  qr / card       Open QR Digital Business Card");
+    appendTermLine("  win7 / os       Launch ArjunOS 7 Ultimate desktop");
     appendTermLine("  cv / contact    Open CV downloads or print contacts");
     appendTermLine("  clear           Clear terminal output");
     return;
@@ -1454,6 +1455,12 @@ function execTermCommand(raw) {
   if (cmd === "qr" || cmd === "card" || cmd === "profile") {
     window.openProfile("card");
     appendTermLine("Opened QR Digital Business Card modal.", "ok");
+    return;
+  }
+
+  if (cmd === "win7" || cmd === "os" || cmd === "desktop") {
+    window.open("https://arjsatheesh.github.io/arjun-os/", "_blank", "noopener");
+    appendTermLine("Launching ArjunOS 7 Ultimate Desktop -> arjsatheesh.github.io/arjun-os/", "ok");
     return;
   }
 
