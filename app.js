@@ -108,6 +108,57 @@ const DATA = {
         ],
       },
       {
+        t: "TechFix Assistant",
+        i: "🛠️",
+        s: "AI IT Helpdesk · HelpDesk XP",
+        banner: "linear-gradient(135deg, rgba(0, 231, 133, 0.42) 0%, rgba(225, 29, 56, 0.34) 55%, rgba(16, 16, 16, 0.88) 100%)",
+        live: true,
+        tags: [
+          "React",
+          "TypeScript",
+          "Cloudflare Workers",
+          "Gemini API",
+        ],
+        d: [
+          "Level-1 IT helpdesk AI wrapped in a nostalgic Windows XP-inspired desktop experience (boot screen, clickable desktop icons, Start menu, Recycle Bin easter egg, and dual Light Luna / Dark Crimson themes).",
+          "Built around a Cloudflare Worker proxy that keeps the Gemini API key secret, enforces CORS, caps history and message length, detects/redacts pasted credentials, and generates structured IT ticket summaries.",
+        ],
+        links: [
+          ["Live Site ↗", "https://arjsatheesh.github.io/techfix-assistant/"],
+          ["GitHub Code", "https://github.com/Arjsatheesh/techfix-assistant"],
+        ],
+        arch: [
+          {
+            layer: "Interface",
+            title: "HelpDesk XP Desktop & UI",
+            summary: "Boot screen, desktop icons & retro chrome",
+            detail: "Greets visitors with an XP-inspired boot screen (`Press Enter` or Skip), clickable desktop icons (`HelpDesk`, `Quick Fix.exe`, `IT Notes.txt`, `Recycle Bin`), a `Ctrl+K` quick-command popup, and full Light Luna / Dark Crimson themes.",
+            note: "Original CSS/SVG vector artwork — fast static load with zero copyrighted assets.",
+          },
+          {
+            layer: "Edge Proxy",
+            title: "Cloudflare Worker Gateway",
+            summary: "Hidden API key, CORS & rate guardrails",
+            detail: "Validates origins against an allowlist, blocks client-injected system roles, caps context to the last 10 messages (1,000 chars max), redacts accidental password/key pastes, and applies per-IP daily limits.",
+            note: "11/11 unit-tested guardrails via `node --test`.",
+          },
+          {
+            layer: "AI Engine",
+            title: "Gemini Level-1 Troubleshooting",
+            summary: "Clarify first → numbered steps → escalate",
+            detail: "System prompt encodes real Level-1 IT methodology (cable/Wi-Fi → DHCP → DNS → router) with plain-language answers, one-click Copy buttons on diagnostic commands, and automatic category tagging.",
+            note: "Runs fast (~1–1.5s) on `gemini-3.5-flash-lite` with an automatic Demo Mode fallback.",
+          },
+          {
+            layer: "Escalation",
+            title: "Structured IT Ticket Modal",
+            summary: "Ready-to-paste Jira / ServiceNow summary",
+            detail: "Summarizes the conversation via `/api/ticket` into Category, Priority, Title, Issue Summary, Device/OS, Steps Tried, and Reason for Escalation with Copy and Download `.txt` actions.",
+            note: "Never includes secrets — replaces detected credentials with `[REDACTED]`.",
+          },
+        ],
+      },
+      {
         t: "Reelmood",
         i: "🎬",
         s: "Mood-Based Movie Discovery · Live Site",
