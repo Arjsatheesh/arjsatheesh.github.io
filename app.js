@@ -70,7 +70,7 @@ const DATA = {
         ],
         d: [
           "Single-directory courier tracker across 28 global and regional carriers (UPS, FedEx, DHL, USPS, India Post, DTDC, Blue Dart, Royal Mail) that routes straight to verified official portals.",
-          "Features instant tracking-format auto-detection, dedicated `/couriers/[id]` static pages, clipboard copy assist for CAPTCHA-gated portals, and local browser lookup history.",
+          "Features instant tracking-format auto-detection, dedicated /couriers/[id] static pages, clipboard copy assist for CAPTCHA-gated portals, and local browser lookup history.",
         ],
         links: [
           ["Live Site ↗", "https://trackdirect.vercel.app/"],
@@ -102,7 +102,7 @@ const DATA = {
             layer: "Deployment",
             title: "Next.js 16 Static + Vercel CI",
             summary: "33 pre-rendered routes & GitHub auto-deploy",
-            detail: "Pre-renders the main directory plus 28 dedicated `/couriers/[id]` pages at build time with instant production rollouts on push to main.",
+            detail: "Pre-renders the main directory plus 28 dedicated /couriers/[id] pages at build time with instant production rollouts on push to main.",
             note: "Zero external font or runtime database dependencies.",
           },
         ],
@@ -132,7 +132,7 @@ const DATA = {
             layer: "Interface",
             title: "HelpDesk XP Desktop & UI",
             summary: "Boot screen, desktop icons & retro chrome",
-            detail: "Greets visitors with an XP-inspired boot screen (`Press Enter` or Skip), clickable desktop icons (`HelpDesk`, `Quick Fix.exe`, `IT Notes.txt`, `Recycle Bin`), a `Ctrl+K` quick-command popup, and full Light Luna / Dark Crimson themes.",
+            detail: "Greets visitors with an XP-inspired boot screen (Press Enter or Skip), clickable desktop icons (HelpDesk, Quick Fix.exe, IT Notes.txt, Recycle Bin), a Ctrl+K quick-command popup, and full Light Luna / Dark Crimson themes.",
             note: "Original CSS/SVG vector artwork — fast static load with zero copyrighted assets.",
           },
           {
@@ -140,21 +140,21 @@ const DATA = {
             title: "Cloudflare Worker Gateway",
             summary: "Hidden API key, CORS & rate guardrails",
             detail: "Validates origins against an allowlist, blocks client-injected system roles, caps context to the last 10 messages (1,000 chars max), redacts accidental password/key pastes, and applies per-IP daily limits.",
-            note: "11/11 unit-tested guardrails via `node --test`.",
+            note: "11/11 unit-tested guardrails via node --test.",
           },
           {
             layer: "AI Engine",
             title: "Gemini Level-1 Troubleshooting",
             summary: "Clarify first → numbered steps → escalate",
             detail: "System prompt encodes real Level-1 IT methodology (cable/Wi-Fi → DHCP → DNS → router) with plain-language answers, one-click Copy buttons on diagnostic commands, and automatic category tagging.",
-            note: "Runs fast (~1–1.5s) on `gemini-3.5-flash-lite` with an automatic Demo Mode fallback.",
+            note: "Runs fast (~1–1.5s) on gemini-3.5-flash-lite with an automatic Demo Mode fallback.",
           },
           {
             layer: "Escalation",
             title: "Structured IT Ticket Modal",
             summary: "Ready-to-paste Jira / ServiceNow summary",
-            detail: "Summarizes the conversation via `/api/ticket` into Category, Priority, Title, Issue Summary, Device/OS, Steps Tried, and Reason for Escalation with Copy and Download `.txt` actions.",
-            note: "Never includes secrets — replaces detected credentials with `[REDACTED]`.",
+            detail: "Summarizes the conversation via /api/ticket into Category, Priority, Title, Issue Summary, Device/OS, Steps Tried, and Reason for Escalation with Copy and Download .txt actions.",
+            note: "Never includes secrets — replaces detected credentials with [REDACTED].",
           },
         ],
       },
@@ -1361,6 +1361,7 @@ const TERM_SCRIPTS = {
       ["$ check-deployments --production", ""],
       ["roadguard-pro.vercel.app  →  HTTP 200", "ok"],
       ["trackdirect.vercel.app    →  HTTP 200", "ok"],
+      ["arjsatheesh.github.io/techfix-assistant → HTTP 200", "ok"],
       ["arjsatheesh.github.io/reelmood  →  HTTP 200", "ok"],
       ["✔ Available immediately in Sharjah & Dubai, UAE", "ok"],
     ],
@@ -1461,7 +1462,7 @@ function execTermCommand(raw) {
     items.forEach((p, idx) => {
       appendTermLine(`  ${idx + 1}. ${p.t} — ${p.s}`);
     });
-    appendTermLine("Tip: run `projects 1` .. `projects 5` to inspect flow.", "w");
+    appendTermLine("Tip: run projects 1 .. projects 6 to inspect flow.", "w");
     return;
   }
 
